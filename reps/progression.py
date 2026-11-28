@@ -6,10 +6,12 @@ from datetime import datetime
 from itertools import groupby
 from typing import TypedDict
 
+from .constants import load_constants
 from .db import conn, open_workout
-from .e1rm import cap_reps
+from .e1rm import cap_reps, check_reps_entry, check_weight_entry, e1rm
 from .errors import RepsError
 from .history import list_changes, split_map_at
+from .records import best_e1rms
 from .slots import slot_of_session
 from .vocab import Direction, Verdict, values
 
@@ -158,6 +160,47 @@ def latest(c, *, since=None):
 
 def format_target(weight, reps):
     return f"{weight:g}x{reps}"
+
+
+def minimum_target(weight: float, reps: int, min_reps: int, max_reps: int, *,
+                   next_weight: float | None = None, best: float | None = None,
+                   require_pr: bool = False) -> dict | None:
+    """A single rep increase, or the first rep count that beats the anchor at the next load."""
+    anchor = e1rm(weight, reps)
+    if next_weight is None:
+        candidates = (reps + 1,) if min_reps <= reps + 1 <= max_reps else ()
+        next_weight = weight
+    else:
+        candidates = range(min_reps, max_reps + 1)
+    for count in candidates:
+        score = e1rm(next_weight, count)
+        is_pr = best is not None and score > best
+        extra_bodyweight_rep = weight == next_weight == 0
+        if (score > anchor or extra_bodyweight_rep) and (is_pr or not require_pr):
+            return {"weight": next_weight, "reps": count, "e1rm": round(score, 1), "is_pr": is_pr}
+    return None
+
+
+def suggest_minimum(exercise: str, weight: float, reps: int, next_weight: float | None = None,
+                    min_reps: int | None = None, max_reps: int | None = None, require_pr: bool = False) -> dict:
+    exercise = exercise.strip().lower()
+    c = conn()
+    if not c.execute("SELECT 1 FROM lift WHERE exercise = ?", (exercise,)).fetchone():
+        raise RepsError(f"'{exercise}' is not a known lift")
+    limit = cap_reps()
+    weight = check_weight_entry(weight)
+    reps = check_reps_entry(reps)
+    lower = load_constants().rep_scheme_default[0] if min_reps is None else check_reps_entry(min_reps)
+    upper = limit if max_reps is None else check_reps_entry(max_reps)
+    if reps > limit or not lower <= upper <= limit:
+        raise RepsError(f"anchor reps and target rep range must fit the {limit}-rep cap")
+    if next_weight is not None:
+        next_weight = check_weight_entry(next_weight)
+        if next_weight <= weight:
+            raise RepsError("next_weight must be a load increase")
+    best = best_e1rms(c, exercise).get(exercise)
+    target = minimum_target(weight, reps, lower, upper, next_weight=next_weight, best=best, require_pr=require_pr)
+    return {"exercise": exercise, "target": target}
 
 
 def set_progression(exercise, verdict, next_weight, next_reps, direction, note="", workout_id=None):

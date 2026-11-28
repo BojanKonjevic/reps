@@ -10,8 +10,9 @@ from .program import (active_deloads, compaction_due, get_rotation,
                     parse_active_split_days, slot_rows,
                     priority_needs_confirm, read_priorities,
                     rules_with_confirm, volume_block, lift_muscles)
-from .progression import (comparable_exposures, exposure_history, mapped_muscles, prior_slots,
+from .progression import (comparable_exposures, exposure_history, mapped_muscles, minimum_target, prior_slots,
                           split_prefixes, target_summary)
+from .records import best_e1rms
 from .sessions import break_threshold, last_done, staleness
 from .slots import next_slot, slot_of_session
 
@@ -103,10 +104,7 @@ def get_plan(slot=None, verbose=False):
         ledger[muscle] = {"sessions": len(rows), "sets": sum(r["sets"] for r in rows),
                           "last_hit": rows[-1]["day"] if rows else None}
 
-    best_rows = {r["exercise"]: r for r in c.execute(
-        "SELECT exercise, MAX(e1rm(weight, reps)) AS e1rm "
-        "FROM sets WHERE reps <= ? GROUP BY exercise",
-        (constants.thresholds.e1rm_cap_reps,)).fetchall()}
+    records = best_e1rms(c)
     last_rows = {r["exercise"]: r for r in c.execute(
         # Latest performed set per exercise: max workout date, tie-break max
         # set id. Matches the old per-lift ORDER BY w.date DESC, s.id DESC
@@ -120,11 +118,11 @@ def get_plan(slot=None, verbose=False):
         "GROUP BY s2.exercise) l ON l.id = s.id").fetchall()}
     lifts = []
     for r in c.execute("SELECT exercise, COUNT(*) n FROM sets GROUP BY exercise ORDER BY exercise").fetchall():
-        top = best_rows.get(r["exercise"])
+        top = records.get(r["exercise"])
         last = last_rows.get(r["exercise"])
         lifts.append({"exercise": r["exercise"], "sets": r["n"],
                       "block": comparisons.get(r["exercise"]),
-                      "best_e1rm": round(top["e1rm"], 1) if top and top["e1rm"] is not None else None,
+                      "best_e1rm": round(top, 1) if top is not None else None,
                       "last": {"weight": last["weight"], "reps": last["reps"]} if last else None})
 
     history = exposure_history(c, block["start_date"] if block else None)
@@ -166,11 +164,15 @@ def get_plan(slot=None, verbose=False):
                 comparable = comparable_exposures(exposures, m, split_day, before, muscles)
                 target = open_targets.get(m) or next((e.target for e in reversed(comparable) if e.target), None)
                 best = max(reversed(exposures), key=lambda e: e.top["e1rm"], default=None)
+                last = comparable[-1] if comparable else None
+                minimum = (minimum_target(last.top["weight"], last.top["reps"], constants.rep_scheme_default[0],
+                                          thresholds.e1rm_cap_reps, best=records.get(m)) if last else None)
                 entry["progression"][m] = target
                 entry["context"][m] = {"planned_before": prefix, "comparison_before": before,
                                        "performed_before": performed,
-                                       "last_comparable": comparable[-1].evidence() if comparable else None,
-                                       "best_recent": best.evidence() if best else None}
+                                       "last_comparable": last.evidence() if last else None,
+                                       "best_recent": best.evidence() if best else None,
+                                       "minimum_target": minimum}
                 if target:
                     progression.setdefault(m, target)
                 entry["notes"].extend(n["note"] for n in c.execute(

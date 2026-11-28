@@ -437,6 +437,7 @@ def plan(slot: str = "", verbose: bool = False) -> dict:
 
     Each split movement carries its comparable target, earlier planned or
     logged work, last comparable result, and best recent result across days.
+    Its minimum_target gives the next same-load rep from the last comparable set.
     Autoregulation signals include the day whose comparable exposures triggered them.
 
     Args:
@@ -693,6 +694,27 @@ def program_rotation_status(from_date: str = "", to_date: str = "") -> dict:
 
 
 # === progression and goals ===
+
+
+@mcp.tool()
+def progression_minimum(exercise: str, weight: float, reps: int, next_weight: Optional[float] = None,
+                        min_reps: Optional[int] = None, max_reps: Optional[int] = None,
+                        require_pr: bool = False) -> dict:
+    """Calculate the smallest progression from a chosen set. Read only.
+
+    Args:
+        exercise: Canonical lift name, used to check the actual all-time record.
+        weight: Load of the chosen anchor set.
+        reps: Reps of the chosen anchor set.
+        next_weight: Smallest verified available load increase. Omit for one more rep at the same load.
+        min_reps: Lower bound of the planned rep range, defaults to the program minimum.
+        max_reps: Upper bound of the planned rep range, defaults to the e1RM rep cap.
+        require_pr: Require the target to beat the all-time best as well as the chosen anchor.
+
+    The target is null if a single step cannot meet the request within the rep range.
+    """
+    return call_domain(_progression.suggest_minimum, exercise, weight, reps, next_weight,
+                       min_reps, max_reps, require_pr)
 
 
 @mcp.tool()

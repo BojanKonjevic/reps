@@ -4,7 +4,15 @@
 
 """Single PR computation."""
 
-from .e1rm import e1rm, is_e1rm_counting_set
+from .e1rm import cap_reps, e1rm, is_e1rm_counting_set
+
+
+def best_e1rms(c, exercise: str | None = None) -> dict[str, float]:
+    """Unrounded record benchmarks for proposals against the current log."""
+    return {row["exercise"]: row["best"] for row in c.execute(
+        "SELECT exercise, MAX(e1rm(weight, reps)) AS best FROM sets "
+        "WHERE reps <= ? AND (? IS NULL OR exercise = ?) GROUP BY exercise", (cap_reps(), exercise, exercise),
+    )}
 
 
 def personal_records(sets: list[dict]) -> dict:

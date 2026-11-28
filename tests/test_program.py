@@ -161,3 +161,23 @@ def test_progression_zero_target_bodyweight_only(log_module):
     import pytest
     with pytest.raises(Exception, match="cannot be zero"):
         log.set_progression("bench", "baseline", 0, 5, "flat")
+
+
+def test_minimum_target_uses_single_rep_or_first_rep_count_that_beats_anchor():
+    from reps.progression import minimum_target
+
+    same_load = minimum_target(97, 8, 8, 12, best=123.0)
+    assert same_load == {"weight": 97, "reps": 9, "e1rm": 126.1, "is_pr": True}
+    next_load = minimum_target(67.5, 12, 8, 12, next_weight=70)
+    assert next_load == {"weight": 70, "reps": 11, "e1rm": 95.7, "is_pr": False}
+    assert minimum_target(67.5, 12, 8, 12) is None
+    assert minimum_target(67.5, 12, 8, 10, next_weight=70) is None
+
+
+def test_minimum_target_distinguishes_contextual_gain_from_record():
+    from reps.progression import minimum_target
+
+    assert minimum_target(80, 8, 8, 12, best=106.7)["is_pr"] is False
+    assert minimum_target(80, 8, 8, 12, best=106.7, require_pr=True) is None
+    assert minimum_target(80, 8, 8, 12, next_weight=82.5, best=106.7, require_pr=True)["reps"] == 9
+    assert minimum_target(0, 8, 8, 12, best=0)["reps"] == 9

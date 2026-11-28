@@ -119,6 +119,7 @@ def test_plan_shows_same_day_target_and_stronger_late_set(log_module):
     assert u1["progression"]["incline"]["next"] == "80x10"
     incline = u3["split"]["slots"][0]["context"]["incline"]
     assert incline["last_comparable"]["top_set"]["reps"] == 8
+    assert incline["minimum_target"] == {"weight": 80, "reps": 9, "e1rm": 104.0, "is_pr": False}
     assert incline["best_recent"]["top_set"]["reps"] == 9
     assert incline["best_recent"]["day"] == "U1"
     assert incline["best_recent"]["preceding_work"] == [{"moves": ["pec deck"], "sets": 1}]
@@ -130,6 +131,18 @@ def test_plan_shows_same_day_target_and_stronger_late_set(log_module):
     live = call("plan", {"slot": "U3"})["data"]["split"]["slots"][0]
     assert live["progression"]["incline"] is None
     assert live["context"]["incline"]["comparison_before"] == [{"moves": ["pec deck"], "sets": 1}]
+
+
+def test_progression_minimum_checks_range_and_exact_record(log_module):
+    log_module.start_workout("record check")
+    log_module.log_set("hack squat", 97, 8, "", "quads")
+    anchor = {"exercise": "hack squat", "weight": 97, "reps": 8, "require_pr": True}
+    result = call("progression_minimum", anchor)
+    assert result["ok"] and result["data"]["target"] == {
+        "weight": 97, "reps": 9, "e1rm": 126.1, "is_pr": True}
+    assert call("progression_minimum", {**anchor, "max_reps": 8})["data"]["target"] is None
+    assert not call("progression_minimum", {**anchor, "reps": 25})["ok"]
+    assert not call("progression_minimum", {**anchor, "next_weight": 97})["ok"]
 
 
 def test_program_tools_through_mcp(log_module):

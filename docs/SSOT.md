@@ -43,6 +43,7 @@
 | Movement splitter                    | `reps/program.py` `parse_movements`                                       | split writes, snapshot `_split_moves`, autoreg   | T1    | tests              |
 | Personal record                      | `reps/records.py`                                                         | snapshot `is_pr`; MCP                            | T1    | G1 (no TS PR code) |
 | Progression comparison context        | `reps/progression.py` derives split day and preceding work from program history and logged sets | Plan targets, comparison evidence, autoreg series | T1 | tests |
+| Progression minimum                   | `reps/progression.py` `minimum_target`, using the confirmed load and the e1RM counting rule | Plan and MCP `progression_minimum` | T1 | tests |
 | Slot match / next slot               | `reps/slots.py`                                                           | plan, adherence, snapshot                        | T1    | tests              |
 | Rotation schedule (expected day)   | `reps/adherence.py` (`expected_day` + `schedule_shifts`, derived from completed training and `rotation_anchor`) | plan slot guess, rotation status, calendar, adherence observation | T1 | tests |
 | Stall / slipping                     | `reps/trends.py` + constants                                              | current block lift comparisons and snapshot `tags`                                  | T1    | tests              |
