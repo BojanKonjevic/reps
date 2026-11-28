@@ -60,7 +60,7 @@ Standing permission lives in the rules table ("autoreg: manage volume within MEV
 
 Signals, read off `plan`'s autoreg section (miss_streaks, drop_watch, grouped, program_volume) plus targeted `session_range`/`session_history` (two to three sessions per involved lift, never bulk pulls):
 
-1. Residuals: actual versus progression target or trajectory per lift.
+1. Residuals: actual versus the comparable progression target or trajectory. The miss and drop signals include their split day. They use the day's comparable completed exposures and skip sessions whose split day is unknown. A stronger set elsewhere can inform the next prescription. Check it for evidence of recovery before acting on a decline.
 2. Scope: isolated (one lift), grouped (two or more lifts, same muscle), systemic (three or more lifts across two or more patterns).
 3. Persistence: the pattern holds two or more consecutive sessions. Deload watch firing counts as one witness.
 4. Confounders, which screen out instead of acting: sleep, stress, travel, sick notes; break return within two sessions; active deload; program change within one rotation; goal test singles.

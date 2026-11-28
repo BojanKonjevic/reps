@@ -98,6 +98,40 @@ def test_read_tools_share_domain_logic(log_module):
     assert call("session_calendar", {})["ok"] is True
 
 
+def test_plan_shows_same_day_target_and_stronger_late_set(log_module):
+    for exercise, muscle in (("incline", "chest"), ("pec deck", "chest"), ("row", "back")):
+        log_module.set_exercise_mapping(exercise, muscle)
+    for day, order in (("U1", ("pec deck", "incline")), ("U3", ("incline", "row"))):
+        for slot, exercise in enumerate(order, 1):
+            log_module.set_split(day, slot, exercise, 1)
+
+    for work in ((('incline', 80, 8), ('row', 60, 8)), (('pec deck', 50, 10), ('incline', 80, 9))):
+        assert call("session_start")["ok"]
+        for exercise, weight, reps in work:
+            assert call("session_log_set", {"exercise": exercise, "weight": weight, "reps": reps})["ok"]
+            assert call("progression_set", {"exercise": exercise, "verdict": "hit", "next_weight": weight,
+                                            "next_reps": reps + 1, "direction": "up"})["ok"]
+        assert call("session_end")["ok"]
+
+    u3 = call("plan", {"slot": "U3"})["data"]
+    u1 = call("plan", {"slot": "U1"})["data"]
+    assert u3["progression"]["incline"]["next"] == "80x9"
+    assert u1["progression"]["incline"]["next"] == "80x10"
+    incline = u3["split"]["slots"][0]["context"]["incline"]
+    assert incline["last_comparable"]["top_set"]["reps"] == 8
+    assert incline["best_recent"]["top_set"]["reps"] == 9
+    assert incline["best_recent"]["day"] == "U1"
+    assert incline["best_recent"]["preceding_work"] == [{"moves": ["pec deck"], "sets": 1}]
+    prs = call("session_prs", {"workout_id": incline["best_recent"]["workout_id"]})["data"]["prs"]
+    assert any(p["exercise"] == "incline" and p["is_pr"] for p in prs)
+
+    assert call("session_start")["ok"]
+    assert call("session_log_set", {"exercise": "pec deck", "weight": 50, "reps": 10})["ok"]
+    live = call("plan", {"slot": "U3"})["data"]["split"]["slots"][0]
+    assert live["progression"]["incline"] is None
+    assert live["context"]["incline"]["comparison_before"] == [{"moves": ["pec deck"], "sets": 1}]
+
+
 def test_program_tools_through_mcp(log_module):
     log = log_module
     assert call("program_priority_set", {"muscle": "chest", "tier": "priority"})["ok"] is True

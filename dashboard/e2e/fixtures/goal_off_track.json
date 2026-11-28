@@ -788,20 +788,13 @@
       },
       "goal_id": 1,
       "tags": [
-        "goal",
-        "autoreg"
+        "goal"
       ],
       "marks": [
         {
           "kind": "goal",
           "payload": {
             "goal_id": 1
-          }
-        },
-        {
-          "kind": "autoreg",
-          "payload": {
-            "reason": "miss"
           }
         }
       ],
@@ -1735,10 +1728,6 @@
     },
     {
       "severity": "medium",
-      "text": "bench: 2 misses running"
-    },
-    {
-      "severity": "medium",
       "text": "biceps: current split programs 0 sets per 2 days (under MEV 1.71)"
     },
     {
@@ -1794,12 +1783,7 @@
   "autoreg": {
     "permitted": false,
     "holds": [],
-    "miss_streaks": [
-      {
-        "exercise": "bench",
-        "streak": 2
-      }
-    ],
+    "miss_streaks": [],
     "drop_watch": [],
     "grouped": {},
     "program_volume": {

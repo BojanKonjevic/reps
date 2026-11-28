@@ -7,10 +7,11 @@ from .constants import load_constants
 from .db import conn, open_workout
 from .goals import goal_progress
 from .program import (active_deloads, compaction_due, get_rotation,
-                    parse_active_split_days, parse_movements,
-                    priority_needs_confirm, read_priorities, read_split,
+                    parse_active_split_days, slot_rows,
+                    priority_needs_confirm, read_priorities,
                     rules_with_confirm, volume_block, lift_muscles)
-from .progression import latest as latest_progression
+from .progression import (comparable_exposures, exposure_history, mapped_muscles, prior_slots,
+                          split_prefixes, target_summary)
 from .sessions import break_threshold, last_done, staleness
 from .slots import next_slot, slot_of_session
 
@@ -126,9 +127,10 @@ def get_plan(slot=None, verbose=False):
                       "best_e1rm": round(top["e1rm"], 1) if top and top["e1rm"] is not None else None,
                       "last": {"weight": last["weight"], "reps": last["reps"]} if last else None})
 
-    progression = {r["exercise"]: {"verdict": r["verdict"], "next": f"{r['next_weight']:g}x{r['next_reps']}",
-                                                "direction": r["direction"], "workout_id": r["workout_id"]}
-                   for r in (latest_progression(c, since=block["start_date"]).values() if block else ())}
+    history = exposure_history(c, block["start_date"] if block else None)
+    muscles = mapped_muscles(c)
+    active_slots = slot_rows(c, "active")
+    progression = {}
     priorities = read_priorities(c)
     deload = [dict(r) for r in active_deloads(c)]
     # Reading never consumes: consumption happens at `end` (flags touching the
@@ -137,16 +139,40 @@ def get_plan(slot=None, verbose=False):
 
     split_day = slot or slot_guess.get("day")
     split_section = None
-    if split_day and read_split("active", split_day, c=c):
-        from .program import slot_rows as _slot_rows
+    selected = [row for row in active_slots if row["day"] == split_day]
+    if selected:
+        work, before_move, open_targets = {}, {}, {}
+        if block and w and not stale["is_stale"] and w["date"] >= block["start_date"]:
+            for row in c.execute("SELECT exercise FROM sets WHERE workout_id = ? ORDER BY id", (w["id"],)):
+                move = row["exercise"]
+                if move not in before_move:
+                    before_move[move] = prior_slots(work.items())
+                work[move] = work.get(move, 0) + 1
+            if slot_of_session(list(work), days)["day"] == split_day:
+                open_targets = {row["exercise"]: target_summary(row, w["id"]) for row in c.execute(
+                    "SELECT * FROM progression WHERE workout_id = ?", (w["id"],))}
         slots = []
-        for r in _slot_rows(c, "active", split_day):
+        for r, prefix in split_prefixes(selected):
             moves = r["moves"]
+            anticipated = prior_slots(work.items()) + [p for p in prefix if not work.keys() & set(p["moves"])]
             entry = {"slot": r["slot"], "movements": moves, "sets": r["sets"],
-                     "progression": {m: progression.get(m) for m in moves},
+                     "progression": {}, "context": {},
                      "flags": [f for f in unconsumed if f["subject"] in moves],
                      "goal": None, "notes": [], "muscles": []}
             for m in moves:
+                performed = before_move.get(m)
+                before = performed if performed is not None else anticipated
+                exposures = history.get(m, [])
+                comparable = comparable_exposures(exposures, m, split_day, before, muscles)
+                target = open_targets.get(m) or next((e.target for e in reversed(comparable) if e.target), None)
+                best = max(reversed(exposures), key=lambda e: e.top["e1rm"], default=None)
+                entry["progression"][m] = target
+                entry["context"][m] = {"planned_before": prefix, "comparison_before": before,
+                                       "performed_before": performed,
+                                       "last_comparable": comparable[-1].evidence() if comparable else None,
+                                       "best_recent": best.evidence() if best else None}
+                if target:
+                    progression.setdefault(m, target)
                 entry["notes"].extend(n["note"] for n in c.execute(
                     "SELECT note FROM movement_note WHERE exercise = ? ORDER BY id", (m,)).fetchall())
                 for mu in lift_muscles(c, m) or []:
@@ -176,7 +202,7 @@ def get_plan(slot=None, verbose=False):
                       for r in rules if r["needs_confirm"]]
                      + priority_needs_confirm(c))
 
-    autoreg = autoreg_block(c)
+    autoreg = autoreg_block(c, history=history, muscles=muscles, slots=active_slots, include_day=True)
 
     bundle = {
         "today": {"open": w is not None,
@@ -214,8 +240,8 @@ def get_plan(slot=None, verbose=False):
         if over:
             lines.append(f"above MRV: {', '.join(over)}")
         if autoreg["permitted"] and (autoreg["miss_streaks"] or autoreg["drop_watch"]):
-            parts = ([f"{m['exercise']} {m['streak']}xmiss" for m in autoreg["miss_streaks"]]
-                     + [f"{d['exercise']} dropping" for d in autoreg["drop_watch"]])
+            parts = ([f"{m['exercise']} {m['streak']}xmiss ({m['day']})" for m in autoreg["miss_streaks"]]
+                     + [f"{d['exercise']} dropping ({d['day']})" for d in autoreg["drop_watch"]])
             lines.append(f"autoreg signals: {', '.join(parts)}")
         if adherence is not None and adherence["drift"]:
             lines.append(f"adherence drift: {adherence['drift_days']} non-done days, "

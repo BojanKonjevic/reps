@@ -36,6 +36,11 @@ def _judge(c, wid, exercise, verdict):
     c.commit()
 
 
+def _record_split_before(c, day):
+    c.execute("UPDATE state_change SET date = ? WHERE domain = 'program'", (day,))
+    c.commit()
+
+
 def test_plan_autoreg_block_and_permission_flip(log_module):
     log = log_module
     bundle = _plan(log)
@@ -84,6 +89,9 @@ def test_miss_streaks_drop_watch_and_grouped(log_module):
     log.set_exercise_mapping("bench", "chest")
     log.set_exercise_mapping("incline", "chest")
     days = [(date.today() - timedelta(days=d)).isoformat() for d in (30, 20, 10)]
+    log.set_split("Upper A", 1, "bench", 1)
+    log.set_split("Upper A", 2, "incline", 1)
+    _record_split_before(c, days[0])
     wids = [
         _done_workout(c, days[0], [("bench", 100, 5), ("incline", 80, 5)]),
         _done_workout(c, days[1], [("bench", 90, 5), ("incline", 70, 5)]),
@@ -104,6 +112,62 @@ def test_miss_streaks_drop_watch_and_grouped(log_module):
     verbose = "\n".join(_plan(log, None, True)["lines"])
     assert "autoreg signals:" in verbose
     assert "2xmiss" in verbose and "dropping" in verbose
+
+
+def test_autoreg_separates_split_days_and_skips_reordered_exposures(log_module):
+    log = log_module
+    c = log.conn()
+    for exercise, muscle in (("pulldown", "back"), ("row", "back"), ("curl", "biceps"), ("fly", "chest")):
+        log.set_exercise_mapping(exercise, muscle)
+    for day, accessory in (("U2", "curl"), ("U4", "fly")):
+        for slot, exercise in enumerate(("pulldown", "row", accessory), 1):
+            log.set_split(day, slot, exercise, 1)
+    days = [(date.today() - timedelta(days=d)).isoformat() for d in (8, 6, 4, 2)]
+    _record_split_before(c, days[0])
+
+    pull, row, curl, fly = ("pulldown", 115, 5), ("row", 80, 8), ("curl", 15, 10), ("fly", 40, 10)
+    _judge(c, _done_workout(c, days[0], [pull, row, curl]), "pulldown", "hit")
+    _judge(c, _done_workout(c, days[1], [row, ("pulldown", 100, 5), fly]), "pulldown", "miss")
+    _judge(c, _done_workout(c, days[2], [("pulldown", 85, 5), row, curl]), "pulldown", "miss")
+    u4 = log.get_plan("U4")
+    assert u4["split"]["slots"][0]["progression"]["pulldown"] is None
+    assert u4["autoreg"]["miss_streaks"] == []
+    assert u4["autoreg"]["drop_watch"] == []
+
+    _judge(c, _done_workout(c, days[3], [("pulldown", 75, 5), row, curl]), "pulldown", "miss")
+    auto = log.get_plan("U2")["autoreg"]
+    assert auto["miss_streaks"] == [{"exercise": "pulldown", "day": "U2", "streak": 2}]
+    assert auto["drop_watch"] == [{"exercise": "pulldown", "day": "U2", "drops_pct": [-26.1, -11.8]}]
+
+    log.move_split("U2", "row", 1)
+    edited = log.get_plan("U2")
+    assert edited["autoreg"]["drop_watch"] == []
+    assert edited["split"]["slots"][1]["context"]["pulldown"]["last_comparable"] is None
+
+
+def test_comparable_target_requires_known_day_and_matches_preceding_alternate(log_module):
+    log = log_module
+    c = log.conn()
+    for exercise in ("bench", "pec deck", "fly"):
+        log.set_exercise_mapping(exercise, "chest")
+    log.set_split("Upper A", 1, "pec deck / fly", 2)
+    log.set_split("Upper A", 2, "bench", 1)
+    fly = ("fly", 40, 10)
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    old = _done_workout(c, yesterday, [fly, fly, ("bench", 100, 5)])
+    _judge(c, old, "bench", "hit")
+    slot = log.get_plan("Upper A")["split"]["slots"][1]
+    assert slot["progression"]["bench"] is None
+    assert slot["context"]["bench"]["best_recent"]["day"] is None
+
+    today = date.today().isoformat()
+    matched = _done_workout(c, today, [fly, fly, ("bench", 90, 5)])
+    _judge(c, matched, "bench", "hit")
+    changed = _done_workout(c, today, [fly, ("bench", 95, 5)])
+    _judge(c, changed, "bench", "hit")
+    slot = log.get_plan("Upper A")["split"]["slots"][1]
+    assert slot["progression"]["bench"]["workout_id"] == matched
+    assert slot["context"]["bench"]["last_comparable"]["workout_id"] == matched
 
 
 def _trim_setup(log):

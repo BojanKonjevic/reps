@@ -60,6 +60,8 @@ def test_miss_streak_and_break_lines(log_module):
     log.set_exercise_mapping("row", "back")
     d1 = (date.today() - timedelta(days=10)).isoformat()
     d2 = (date.today() - timedelta(days=9)).isoformat()
+    split = log.set_split("Upper A", 1, "bench", 1)
+    c.execute("UPDATE state_change SET date = ? WHERE id = ?", (d1, split["change_id"]))
     for d in (d1, d2):
         cur = c.execute("INSERT INTO workouts (date, status, notes) VALUES (?, 'done', '')", (d,))
         cur2 = c.execute("INSERT INTO sets (workout_id, exercise, weight, reps, note, created) "

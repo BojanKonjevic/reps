@@ -183,10 +183,11 @@ def value_at(change_list, day_iso, key):
     return None
 
 
-def split_map_at(prog_hist, day_iso, c):
+def split_map_at(prog_hist, day_iso, c, *, known_only=False):
     """Active split daymap in effect on a date: per-day snapshots folded from
     program history (earliest before-image before history starts), current
-    days for never-recorded days. Never today's edited split."""
+    days for never-recorded days. With known_only, require a recorded split
+    in effect on that date before using a day for classification."""
     from .program import parse_active_split_days, parse_movements
 
     by_subject: dict = {}
@@ -198,15 +199,18 @@ def split_map_at(prog_hist, day_iso, c):
     for sub, changes in by_subject.items():
         dayname = sub.partition(":")[2]
         past = [ch for ch in changes if ch["date"] <= day_iso]
+        if known_only and not past:
+            continue
         snap = (past[-1]["after"] if past else changes[0]["before"])["slots"]
         moves = []
         for s in snap:
             moves.extend(parse_movements(s["movements"]))
         if moves:
             daymap[dayname] = moves
-    for dayname, moves in parse_active_split_days(c).items():
-        if dayname not in covered:
-            daymap[dayname] = moves
+    if not known_only:
+        for dayname, moves in parse_active_split_days(c).items():
+            if dayname not in covered:
+                daymap[dayname] = moves
     return daymap
 
 

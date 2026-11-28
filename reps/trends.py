@@ -1,6 +1,5 @@
 # SSOT owner: stall and slipping (deload-watch) detection. Consumers: snapshot lift.tags, autoreg.
-# Tunables live in constants.json thresholds. Slot-blind series (matches chart behavior);
-# the decision is recorded here, LOGGING.md references it via doc marker.
+# Tunables live in constants.json thresholds. Callers supply the comparison series.
 
 """Single trend-classification implementation."""
 

@@ -27,6 +27,8 @@ Fresh agents have no chat memory, so rebuild it from files first:
 
 Core principle: a wrong log poisons every future analysis, a question costs nothing. When unsure about exercise, weight, reps, or which rule applies, ask first or verify with a query. Never guess into the db.
 
+For each lift, start from the comparable target and `last_comparable` in the slot's `context`. Reps compares exposures within the block on the same split day. Openers compare to openers, and later lifts compare with the same earlier work overlapping their mapped muscles. Reps uses logged order and set counts for completed work and the split for work still ahead. `best_recent` shows the strongest eligible set across days, with the work before it and the notes. If a better recent set came in equal or tougher conditions with comparable form and setup, use it as the anchor and say why in one line. Judge the next increment from the result and the usual guardrails. A fresh result can inform a later slot, whose own history still sets the expectation after other work. Active rules, deloads, goals, and return-from-break guardrails keep their precedence.
+
 ## How to log
 
 1. Workouts are only created explicitly. `session_log_set` fails when no workout is open, it never auto creates. On any training message, run `session_today` to see if a workout is open, then `session_start` when sure a new session began.
@@ -93,7 +95,7 @@ Short and conversational, but every claim grounded in numbers just pulled: PRs h
 Plus, when they trigger, each in one line:
 
 - Trajectory rewrite: if a goal trajectory changed this session, state what changed (old versus new numbers for the upcoming sessions), why (which logged result caused it), and which neighboring sessions shifted. Silence when the plan survived intact.
-- Deload watch: two consecutive drops at the `thresholds.deload_watch_pct` threshold flag that one more like this triggers a reactive deload per SCIENCE.md. Slot-blind by decision in `reps/trends.py`: a PR in any slot is progress, so the flag never contradicts the line. Rare by design. When the flag condition is met again with no recovery in between, run `program_deload_set` instead of only narrating it in chat.
+- Deload watch: use comparable exposures on the same split day with the same preceding work, as in the `plan` autoreg signals. Two consecutive drops at the `thresholds.deload_watch_pct` threshold flag that one more like this triggers a reactive deload per SCIENCE.md. Check the flagged day and the best recent set across days before drawing a fatigue conclusion. When the flag condition is met again with no recovery in between, run `program_deload_set` instead of only narrating it in chat.
 - Stall note: if a main lift has no PR across the last `thresholds.stall_window_sessions` sessions (slot-blind, same decision), say so.
 
 ## Memory writeback
@@ -103,7 +105,7 @@ Chat history dies with the session, files survive. When user states something du
 1. Prefs and plans go to the rules table via `program_rule_add`. Permanent per-movement facts go to the mapping (`muscle_map_set`, `muscle_map_note`). Goal statements go through the flow in `PROGRAMMING.md`. Expired rules surface in `program_rule_list` under `needs_confirm` and get asked about once, then reactivated or archived. Nothing durable is ever deleted without an answer.
 2. Session feel and life context go to workout notes via `session_end`. End notes stay lean, one line, only what numbers cannot explain. DB holds weights. Pain/sleep silent when fine. Set level notes go on the set.
 3. When the monthly compaction check triggers, archive expired rules older than 60 days and fold superseded State lines into one current line each. Run `program_compaction_set` with `last_compacted` `<Mon D YYYY>` when done. If the user says later, skip silently until next session.
-4. At every session `session_end`, update the plan state for the session just trained: Progression state for every trained lift via `progression_set`, and new Flagged entries via `program_flag_add` for clear over/underperformance versus ledger headroom (flags touching the session are consumed by `session_end` itself, or `program_flag_consume` for anything left over). The Muscle load ledger is derived by `plan` and needs no writeback. Mid-session reasoning stays ephemeral, never in session or set notes.
+4. Before writing the session's verdicts, refresh `plan` for the day you trained. Judge each lift against its actual earlier work. When the order changed and no comparable target exists, record a baseline or hold as appropriate. A strong set still counts for global PRs and can inform the next fresh target. Update progression for every trained lift via `progression_set`, and add flags via `program_flag_add` for clear over/underperformance versus ledger headroom (flags touching the session are consumed by `session_end`, or `program_flag_consume` for anything left over). The Muscle load ledger is derived by `plan`. Mid-session reasoning stays ephemeral.
 5. Deload sessions: the `session_end` note for a session trained under Deload state must include the word `deload` (the gate enforces this). After `session_end` completes, run `program_deload_clear` (it appends the dated State line itself).
 
 Keep `MEMORY.md` short. Current state only, dated lines, no essays.

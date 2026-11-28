@@ -435,6 +435,10 @@ def plan(slot: str = "", verbose: bool = False) -> dict:
     split, goals, rules, progression, flags, priority, deload, autoreg. Read
     this first at session start, before MEMORY.md judgment state.
 
+    Each split movement carries its comparable target, earlier planned or
+    logged work, last comparable result, and best recent result across days.
+    Autoregulation signals include the day whose comparable exposures triggered them.
+
     Args:
         slot: Override the slot guess with an explicit day.
         verbose: Include human-readable highlights alongside the bundle.
@@ -700,8 +704,8 @@ def progression_set(exercise: str, verdict: Verdict, next_weight: float, next_re
     Args:
         exercise: Lift name.
         verdict: One of hit, miss, hold, baseline.
-        next_weight: Target weight next time.
-        next_reps: Target reps next time.
+        next_weight: Target weight next time under comparable conditions.
+        next_reps: Target reps next time under comparable conditions.
         direction: One of up, flat, down.
         note: Optional note.
         workout_id: Defaults to the open workout; pass an id to backfill a closed one.

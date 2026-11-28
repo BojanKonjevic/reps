@@ -5,10 +5,10 @@ from .errors import RepsError
 from .blocks import current_block
 from .constants import load_constants
 from .db import conn
-from .progression import top_e1rm_by_date
-from .program import (lift_muscles, mev_floor_warnings, muscles_for_movements,
+from .progression import comparable_exposures, exposure_history, mapped_muscles, split_prefixes
+from .program import (active_deloads, deload_covers, lift_muscles, mev_floor_warnings, muscles_for_movements,
                       parse_movements, programmed_rotation_volume, get_rotation, rotation_bands, rotation_length_days,
-                      read_split, rule_status_rows, split_day_order)
+                      read_split, rule_status_rows, slot_rows, split_day_order)
 from .trends import is_slipping
 
 
@@ -24,59 +24,68 @@ def autoreg_active_holds(c, today=None):
         "SELECT * FROM autoreg_holds WHERE hold_until >= ? ORDER BY id", (today,)).fetchall()]
 
 
-def autoreg_miss_streaks(c):
-    """Exercises ending in 2+ consecutive miss progression verdicts, newest first."""
-    block = current_block(c, date.today().isoformat())
-    if not block:
-        return []
+def _planned_series(c, history=None, muscles=None, slots=None):
+    if history is None:
+        block = current_block(c, date.today().isoformat())
+        history = exposure_history(c, block["start_date"] if block else None)
+    if not history:
+        return
+    muscles = mapped_muscles(c) if muscles is None else muscles
+    slots = slot_rows(c, "active") if slots is None else slots
+    deloads = active_deloads(c)
+    seen: set[tuple[str, str]] = set()
+    for slot, prefix in split_prefixes(slots):
+        day = slot["day"]
+        for exercise in slot["moves"]:
+            key = (day, exercise)
+            if key in seen:
+                continue
+            seen.add(key)
+            if exercise in history and not deload_covers(deloads, exercise, {day: [exercise]}):
+                yield day, exercise, comparable_exposures(history[exercise], exercise, day, prefix, muscles)
+
+
+def _miss_streaks(series):
     out = []
-    for r in c.execute("SELECT DISTINCT exercise FROM progression").fetchall():
-        ex = r["exercise"]
-        rows = c.execute(
-            "SELECT p.verdict, p.workout_id FROM progression p JOIN workouts w ON w.id = p.workout_id "
-            "WHERE p.exercise = ? AND w.date >= ? ORDER BY w.date DESC, p.workout_id DESC",
-            (ex, block["start_date"]),
-        ).fetchall()
+    for day, exercise, exposures in series:
         streak = 0
-        for p in rows:
-            if p["verdict"] == "miss":
-                streak += 1
-            else:
+        for exposure in reversed(exposures):
+            if not exposure.target or exposure.target["verdict"] != "miss":
                 break
+            streak += 1
         if streak >= 2:
-            out.append({"exercise": ex, "streak": streak, "workout_id": rows[0]["workout_id"]})
-    out.sort(key=lambda e: e["workout_id"], reverse=True)
-    return [{"exercise": e["exercise"], "streak": e["streak"]} for e in out]
+            out.append((exposures[-1].workout_id, {"day": day, "exercise": exercise, "streak": streak}))
+    return [item for _, item in sorted(out, key=lambda pair: pair[0], reverse=True)]
+
+
+def _drop_watch(series):
+    t = load_constants().thresholds.model_dump()
+    out = []
+    for day, exercise, exposures in series:
+        daily_tops: dict[str, float] = {}
+        for exposure in exposures:
+            top = exposure.top["e1rm"]
+            daily_tops[exposure.date] = max(top, daily_tops.get(exposure.date, top))
+        hit = is_slipping(list(daily_tops.values()), t)
+        if hit:
+            out.append((exposures[-1].workout_id, {"day": day, "exercise": exercise, "drops_pct": hit["drops_pct"]}))
+    return [item for _, item in sorted(out, key=lambda pair: (pair[1]["exercise"], -pair[0]))]
+
+
+def _per_lift(signals):
+    """Project the most recent signal for each lift into the dashboard summary."""
+    by_lift = {}
+    for signal in signals:
+        by_lift.setdefault(signal["exercise"], {k: v for k, v in signal.items() if k != "day"})
+    return list(by_lift.values())
+
+
+def autoreg_miss_streaks(c):
+    return _per_lift(_miss_streaks(_planned_series(c)))
 
 
 def autoreg_drop_watch(c):
-    """Exercises whose last 3 top-set e1RMs show two consecutive drops at deload_watch_pct size.
-
-    Deload sessions are filtered out first (they deliberately deviate).
-    One implementation, owned by reps/trends.py; this stays a thin caller.
-    """
-    block = current_block(c, date.today().isoformat())
-    if not block:
-        return []
-    t = load_constants().thresholds.model_dump()
-    out = []
-    from .program import active_deloads, deload_covers, parse_active_split_days
-    deloads = active_deloads(c)
-    day_moves = parse_active_split_days(c) if deloads else {}
-    for r in c.execute("SELECT DISTINCT exercise FROM sets").fetchall():
-        ex = r["exercise"]
-        if deloads and deload_covers(deloads, ex, day_moves):
-            # Structured deload state excludes, not just a "deload" substring
-            # in notes (misspellings used to break the filter).
-            continue
-        clean = [e for day, e, notes, _ in top_e1rm_by_date(c, ex)
-                 if day >= block["start_date"] and "deload" not in (notes or "").lower()]
-        if len(clean) < 3:
-            continue
-        hit = is_slipping(clean[-3:], t)
-        if hit:
-            out.append({"exercise": ex, "drops_pct": hit["drops_pct"]})
-    return sorted(out, key=lambda e: e["exercise"])
+    return _per_lift(_drop_watch(_planned_series(c)))
 
 
 def autoreg_grouped(c, flagged):
@@ -88,10 +97,14 @@ def autoreg_grouped(c, flagged):
     return {mu: sorted(members) for mu, members in sorted(groups.items()) if len(members) >= 2}
 
 
-def autoreg_block(c):
+def autoreg_block(c, *, history=None, muscles=None, slots=None, include_day=False):
     """Fresh autoreg signal bundle for plan."""
-    miss = autoreg_miss_streaks(c)
-    drop = autoreg_drop_watch(c)
+    series = list(_planned_series(c, history, muscles, slots))
+    miss = _miss_streaks(series)
+    drop = _drop_watch(series)
+    if not include_day:
+        miss = _per_lift(miss)
+        drop = _per_lift(drop)
     flagged = sorted({m["exercise"] for m in miss} | {d["exercise"] for d in drop})
     return {"permitted": autoreg_permitted(c),
             "holds": autoreg_active_holds(c),

@@ -1,15 +1,139 @@
-# SSOT owner: latest progression per exercise. Consumers: plan, sync, progression_show.
+# SSOT owner: progression targets and comparable exposures. Consumers: plan, autoreg, sync, progression_show.
 
+from collections import defaultdict
+from dataclasses import dataclass
 from datetime import datetime
-
-from .errors import RepsError
+from itertools import groupby
+from typing import TypedDict
 
 from .db import conn, open_workout
+from .e1rm import cap_reps
+from .errors import RepsError
+from .history import list_changes, split_map_at
+from .slots import slot_of_session
 from .vocab import Direction, Verdict, values
 
 
+class PriorSlot(TypedDict):
+    moves: list[str]
+    sets: int
+
+
+class TopSet(TypedDict):
+    weight: float
+    reps: int
+    e1rm: float
+    note: str
+
+
+class Target(TypedDict):
+    verdict: str
+    next: str
+    direction: str
+    workout_id: int
+
+
+@dataclass
+class Exposure:
+    workout_id: int
+    date: str
+    day: str | None
+    before: tuple[tuple[str, int], ...]
+    top: TopSet | None
+    target: Target | None
+    notes: str
+    deload: bool
+
+    def evidence(self):
+        return {"workout_id": self.workout_id, "date": self.date, "day": self.day,
+                "position": len(self.before) + 1, "preceding_work": prior_slots(self.before),
+                "top_set": self.top, "workout_note": self.notes}
+
+
+def prior_slots(work) -> list[PriorSlot]:
+    return [PriorSlot(moves=[move], sets=sets) for move, sets in work]
+
+
+def split_prefixes(rows):
+    """Yield each slot with the program slots ahead of it on its day."""
+    for _, slots in groupby(rows, key=lambda row: row["day"]):
+        prefix: list[PriorSlot] = []
+        for slot in slots:
+            yield slot, list(prefix)
+            prefix.append(PriorSlot(moves=slot["moves"], sets=slot["sets"]))
+
+
+def exposure_history(c, since: str | None) -> dict[str, list[Exposure]]:
+    """Completed exposures in the active block, with their actual work order."""
+    if since is None:
+        return {}
+    rows = c.execute(
+        "SELECT w.id AS workout_id, w.date, w.notes, s.exercise, s.weight, s.reps, s.note, "
+        "CASE WHEN s.reps <= ? THEN e1rm(s.weight, s.reps) END AS e1rm, "
+        "p.verdict, p.next_weight, p.next_reps, p.direction "
+        "FROM workouts w JOIN sets s ON s.workout_id = w.id "
+        "LEFT JOIN progression p ON p.workout_id = w.id AND p.exercise = s.exercise "
+        "WHERE w.status = 'done' AND w.date >= ? ORDER BY w.date, w.id, s.id", (cap_reps(), since),
+    )
+    result: dict[str, list[Exposure]] = defaultdict(list)
+    program = list_changes("program", c=c)
+    for day, daily_rows in groupby(rows, key=lambda row: row["date"]):
+        day_map = split_map_at(program, day, c, known_only=True)
+        for workout_id, workout_rows in groupby(daily_rows, key=lambda row: row["workout_id"]):
+            sets = list(workout_rows)
+            planned_day = slot_of_session(list({s["exercise"] for s in sets}), day_map)["day"]
+            work: dict[str, int] = {}
+            by_lift: dict[str, Exposure] = {}
+            for s in sets:
+                move = s["exercise"]
+                if move not in by_lift:
+                    target = target_summary(s, workout_id) if s["verdict"] is not None else None
+                    by_lift[move] = Exposure(workout_id, day, planned_day, tuple(work.items()), None,
+                                             target, s["notes"], "deload" in s["notes"].lower())
+                exposure = by_lift[move]
+                if s["e1rm"] is not None and (exposure.top is None or s["e1rm"] > exposure.top["e1rm"]):
+                    exposure.top = TopSet(weight=s["weight"], reps=s["reps"], e1rm=s["e1rm"], note=s["note"])
+                exposure.deload |= "deload" in s["note"].lower()
+                work[move] = work.get(move, 0) + 1
+            for move, exposure in by_lift.items():
+                if exposure.top is not None and not exposure.deload:
+                    result[move].append(exposure)
+    return result
+
+
+def mapped_muscles(c) -> dict[str, set[str]]:
+    muscles: dict[str, set[str]] = defaultdict(set)
+    for row in c.execute("SELECT exercise, muscle FROM lift_muscle"):
+        muscles[row["exercise"]].add(row["muscle"])
+    return muscles
+
+
+def comparable_exposures(exposures: list[Exposure], exercise: str, day: str, prefix: list[PriorSlot],
+                         muscles: dict[str, set[str]]) -> list[Exposure]:
+    """Same day and same earlier overlapping work. A planned alternate is one choice."""
+    target_muscles = muscles.get(exercise, set())
+    overlaps = {move for move, groups in muscles.items() if groups & target_muscles}
+    options = [{(move, slot["sets"]) if move in overlaps else None for move in slot["moves"]} for slot in prefix]
+    matches = []
+    for exposure in exposures:
+        if exposure.day != day or bool(exposure.before) != bool(prefix):
+            continue
+        before = [work for work in exposure.before if work[0] in overlaps]
+        indices = {0}
+        for choices in options:
+            advanced = {i + 1 for i in indices if i < len(before) and before[i] in choices}
+            indices = indices | advanced if None in choices else advanced
+        if len(before) in indices:
+            matches.append(exposure)
+    return matches
+
+
+def target_summary(row, workout_id: int) -> Target:
+    return Target(verdict=row["verdict"], next=format_target(row["next_weight"], row["next_reps"]),
+                  direction=row["direction"], workout_id=workout_id)
+
+
 def top_e1rm_by_date(c, exercise):
-    from .e1rm import cap_reps
     cap = cap_reps()
     sql = ("SELECT w.date as day, MAX(e1rm(s.weight, s.reps)) as e1rm, "
            "GROUP_CONCAT(DISTINCT w.notes) as notes, GROUP_CONCAT(DISTINCT s.note) as set_notes, "
@@ -60,9 +184,9 @@ def set_progression(exercise, verdict, next_weight, next_reps, direction, note="
         pass  # bodyweight check below needs the exercise row
     if next_reps <= 0:
         raise RepsError("next reps must be a positive integer")
-    from .e1rm import cap_reps as _cap
-    if next_reps > _cap():
-        raise RepsError(f"next reps {next_reps} exceeds the {_cap()}-rep cap, bump weight instead")
+    limit = cap_reps()
+    if next_reps > limit:
+        raise RepsError(f"next reps {next_reps} exceeds the {limit}-rep cap, bump weight instead")
     if not isinstance(note, str):
         raise RepsError("note must be a string")
     c = conn()
