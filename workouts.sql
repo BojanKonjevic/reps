@@ -28,6 +28,12 @@ CREATE TABLE block_program_change (
   start_date TEXT NOT NULL,
   PRIMARY KEY (block_id, change_id)
 );
+INSERT INTO "block_program_change" VALUES(2,32,'2026-11-20','2026-11-29');
+INSERT INTO "block_program_change" VALUES(2,36,'2026-11-20','2026-11-29');
+INSERT INTO "block_program_change" VALUES(2,37,'2026-11-20','2026-11-29');
+INSERT INTO "block_program_change" VALUES(2,40,'2026-11-20','2026-11-29');
+INSERT INTO "block_program_change" VALUES(2,49,'2026-11-20','2026-11-29');
+INSERT INTO "block_program_change" VALUES(2,53,'2026-11-20','2026-11-29');
 CREATE TABLE bodyweight (
   id INTEGER PRIMARY KEY,
   date TEXT NOT NULL,
@@ -1808,6 +1814,7 @@ INSERT INTO "training_block" VALUES(1,'2026-09-22','2026-11-20','Progress: RDL e
 What held: Machine lateral raise made early gains, then clustered near its late-block best. Incline bench had only six exposures and hit its best on the last one.
 Context: All six slots were trained six times. Exam week interrupted the late rotation, and some ab work was skipped when equipment was busy.
 Next block: Keep RDL and hack squat as comparisons. Review lower-day volume and pick ab work you can reliably complete.');
+INSERT INTO "training_block" VALUES(2,'2026-11-29',NULL,NULL);
 CREATE TABLE workouts (
   id INTEGER PRIMARY KEY,
   date TEXT NOT NULL,
