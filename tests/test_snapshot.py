@@ -89,6 +89,32 @@ def test_sessions_view_carries_duration(log_module):
     assert log.export_snapshot()["sessions"][0]["duration_min"] == 0.0
 
 
+def test_session_labels_use_split_on_workout_date(log_module, monkeypatch):
+    from datetime import date, timedelta
+
+    yesterday = date.today() - timedelta(days=1)
+
+    class PreviousDate(date):
+        @classmethod
+        def today(cls):
+            return yesterday - timedelta(days=1)
+
+    with monkeypatch.context() as patch:
+        patch.setattr("reps.history.date", PreviousDate)
+        log = _seeded(log_module)
+
+    log.start_workout("", day=yesterday.isoformat())
+    log.log_set("bench", 100, 5, "", "chest")
+    close_session(log, "")
+    log.set_split("Lower A", 2, "bench", 3)
+    log.start_workout("")
+    log.log_set("bench", 100, 5, "", "chest")
+    close_session(log, "")
+
+    sessions = log.export_snapshot()["sessions"]
+    assert [session["slot_label"] for session in sessions] == ["Upper A", None]
+
+
 def test_pr_flags_first_set_baseline(log_module):
     """PR definition: first set per lift is baseline, later sets need strictly greater e1RM."""
     log = log_module

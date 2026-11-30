@@ -1036,7 +1036,7 @@
       "date": "2026-09-18",
       "workout_id": 1,
       "status": "done",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "notes": "scenario 6d ago scenario 6d ago",
       "exercises": [
         {
@@ -1060,7 +1060,7 @@
       "date": "2026-09-23",
       "workout_id": 2,
       "status": "done",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "notes": "deload week deload session",
       "exercises": [
         {
@@ -1085,7 +1085,7 @@
     {
       "date": "2026-09-18",
       "kind": "trained",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "has_pr": false,
       "break_after_gap": false,
       "adherence_status": null,
@@ -1155,7 +1155,7 @@
     {
       "date": "2026-09-23",
       "kind": "trained",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "has_pr": false,
       "break_after_gap": true,
       "adherence_status": null,

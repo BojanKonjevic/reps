@@ -1150,7 +1150,7 @@
       "date": "2026-09-12",
       "workout_id": 1,
       "status": "done",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "notes": "scenario 12d ago scenario 12d ago",
       "exercises": [
         {
@@ -1174,7 +1174,7 @@
       "date": "2026-09-16",
       "workout_id": 2,
       "status": "done",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "notes": "scenario 8d ago scenario 8d ago",
       "exercises": [
         {
@@ -1198,7 +1198,7 @@
       "date": "2026-09-20",
       "workout_id": 3,
       "status": "done",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "notes": "scenario 4d ago scenario 4d ago",
       "exercises": [
         {
@@ -1223,7 +1223,7 @@
     {
       "date": "2026-09-12",
       "kind": "trained",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "has_pr": false,
       "break_after_gap": false,
       "adherence_status": null,
@@ -1279,7 +1279,7 @@
     {
       "date": "2026-09-16",
       "kind": "trained",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "has_pr": false,
       "break_after_gap": false,
       "adherence_status": null,
@@ -1335,7 +1335,7 @@
     {
       "date": "2026-09-20",
       "kind": "trained",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "has_pr": false,
       "break_after_gap": false,
       "adherence_status": null,

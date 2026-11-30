@@ -170,8 +170,11 @@ def muscles_view(c, priorities, autoreg, volume):
     return out
 
 
-def sessions_view(c, days, flags):
+def sessions_view(c, flags):
+    from .history import list_changes, split_map_at
+
     out = []
+    program_history = list_changes("program", c=c)
     history = [dict(r) for r in
                c.execute("SELECT scope, subject, set_on, cleared_on FROM deload_state").fetchall()]
     for w in c.execute("SELECT * FROM workouts ORDER BY date, id").fetchall():
@@ -182,6 +185,7 @@ def sessions_view(c, days, flags):
             by_ex.setdefault(s["exercise"], []).append(s)
             if s["exercise"] not in ex_order:
                 ex_order.append(s["exercise"])
+        days = split_map_at(program_history, w["date"], c)
         match = slot_of_session(ex_order, days)
         exercises = []
         at_date = [d for d in history
@@ -741,9 +745,8 @@ def build_views(c):
     volume = volume_block(c, date.fromisoformat(as_of))
     starts = week_starts(constants.thresholds.volume_window_weeks, date.fromisoformat(as_of))
     weekly = weekly_volumes(c, constants.muscles, [date.fromisoformat(s) for s in starts])
-    days = parse_active_split_days(c)
     flags = _pr_flags(c)
-    sessions = sessions_view(c, days, flags)
+    sessions = sessions_view(c, flags)
     gap_threshold = break_threshold()
     goals = goals_view(c, prog)
     hist = history_view(c)

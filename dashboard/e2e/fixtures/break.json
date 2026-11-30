@@ -1079,7 +1079,7 @@
       "date": "2026-09-14",
       "workout_id": 1,
       "status": "done",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "notes": "scenario 10d ago scenario 10d ago",
       "exercises": [
         {
@@ -1113,7 +1113,7 @@
     {
       "date": "2026-09-14",
       "kind": "trained",
-      "slot_label": "Upper A",
+      "slot_label": null,
       "has_pr": false,
       "break_after_gap": false,
       "adherence_status": null,
