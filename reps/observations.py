@@ -286,11 +286,10 @@ def _goal_trajectory(subject, since, until):
 
 
 def _adherence_summary(subject, since, until):
-    from .adherence import (_classify_one, _trained_by_date, delays_rotation,
-                            drift_days, expected_day, get_anchor)
+    from .adherence import (_classify_one, _recorded_days_by_date, _trained_by_date,
+                            delays_rotation, drift_days, expected_day, get_anchor, match_day)
     from .history import list_changes, split_map_at, value_at
     from .program import get_rotation
-    from .slots import slot_of_session as _match
 
     c = conn()
     rot_hist = list_changes("rotation", "rotation")
@@ -313,6 +312,7 @@ def _adherence_summary(subject, since, until):
         span_anchor_date = cur_anch["date"]
     loop_start = min(since, span_anchor_date) if span_anchor_date else since
     trained_map = _trained_by_date(c, loop_start, until)
+    recorded = _recorded_days_by_date(c, since, until)
     days = []
     shift = 0
     span = None
@@ -342,7 +342,7 @@ def _adherence_summary(subject, since, until):
                 trained = trained_map.get(d, set())
                 daymap = split_map_at(prog_hist, d, c)
                 days.append({"date": d, "expected": None,
-                             "trained": _match(list(trained), daymap)["day"] if trained else None,
+                             "trained": match_day(c, trained, daymap, recorded.get(d)),
                              "status": "unknown"})
         else:
             exp = expected_day(rot_names, anchor, d, shift)
@@ -351,7 +351,7 @@ def _adherence_summary(subject, since, until):
                 shift += 1
             if d >= since:
                 daymap = split_map_at(prog_hist, d, c)
-                matched = _match(list(trained), daymap)["day"] if trained else None
+                matched = match_day(c, trained, daymap, recorded.get(d))
                 verdict = _classify_one(d, exp, trained, matched)
                 if day > today:
                     verdict["status"] = "unknown"

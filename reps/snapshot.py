@@ -186,7 +186,7 @@ def sessions_view(c, flags):
             if s["exercise"] not in ex_order:
                 ex_order.append(s["exercise"])
         days = split_map_at(program_history, w["date"], c)
-        match = slot_of_session(ex_order, days)
+        match = slot_of_session(ex_order, days, w["split_day"])
         exercises = []
         at_date = [d for d in history
                    if d["set_on"] <= w["date"]
@@ -223,9 +223,9 @@ def status_view(sessions, as_of, break_threshold):
 
 
 def calendar_view(c, sessions, as_of, rotation, anchor, break_threshold):
-    from .adherence import _classify_one, _trained_by_date, expected_day, schedule_shifts
+    from .adherence import (_classify_one, _recorded_days_by_date, _trained_by_date,
+                            expected_day, match_day, schedule_shifts)
     from .program import parse_active_split_days
-    from .slots import slot_of_session as _match
     if not sessions:
         return []
     first = min(s["date"] for s in sessions)
@@ -234,6 +234,7 @@ def calendar_view(c, sessions, as_of, rotation, anchor, break_threshold):
     trained_map = _trained_by_date(c, min(first, anchor["date"]) if anchor else first, as_of)
     shifts = schedule_shifts(rotation, anchor, trained_map, first, as_of) if (anchor and rotation) else {}
     day_map = parse_active_split_days(c) if (anchor and rotation) else {}
+    recorded = _recorded_days_by_date(c, first, as_of) if anchor and rotation else {}
     by_date = {s["date"]: s for s in sessions if s["exercises"]}
     rest_notes = {s["date"]: s["notes"] for s in sessions if s["status"] == "rest" and s["notes"]}
     days = []
@@ -246,7 +247,7 @@ def calendar_view(c, sessions, as_of, rotation, anchor, break_threshold):
         if anchor and rotation:
             exp = expected_day(rotation, anchor, iso, shifts.get(iso, 0))
             trained = trained_map.get(iso, set())
-            matched = _match(list(trained), day_map)["day"] if trained else None
+            matched = match_day(c, trained, day_map, recorded.get(iso))
             verdict = _classify_one(iso, exp, trained, matched)
             status, expected = verdict["status"], verdict["expected"]
         kind = "trained" if sess else "rest"
@@ -356,7 +357,7 @@ def next_up_view(c, prog):
     days = parse_active_split_days(c)
     trained = [r["exercise"] for r in c.execute(
         "SELECT DISTINCT exercise FROM sets WHERE workout_id = ?", (last["id"],)).fetchall()]
-    match = slot_of_session(trained, days)
+    match = slot_of_session(trained, days, last["split_day"])
     if match["day"] is None:
         return {"day": None, "basis": "last session is ambiguous", "rows": [],
                 "empty": "log a session and the next slot appears here"}

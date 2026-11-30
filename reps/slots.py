@@ -5,13 +5,15 @@
 """Single slot-matching and rotation-walk implementation."""
 
 
-def slot_of_session(exercises: list[str], days: dict) -> dict:
+def slot_of_session(exercises: list[str], days: dict, recorded_day: str | None = None) -> dict:
     """Match a session's exercises against split days.
 
     Returns {"day": str | None, "candidates": [...], "score": int}.
-    A tie (or no overlap) yields day None with all top-scoring candidates.
+    A recorded day wins. Without one, a tie or no overlap yields day None.
     """
     trained = set(exercises)
+    if recorded_day is not None:
+        return {"day": recorded_day, "candidates": [recorded_day], "score": len(trained)}
     scored = [(day, len(trained & set(moves))) for day, moves in days.items()]
     scored = [(d, s) for d, s in scored if s > 0]
     if not scored:

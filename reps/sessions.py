@@ -56,7 +56,7 @@ def staleness(workout, today=None, c=None):
 def last_done(c):
     """Most recent done session carrying sets (replaces every inline copy)."""
     return c.execute(
-        "SELECT w.date, w.id FROM workouts w WHERE w.status = 'done' "
+        "SELECT w.date, w.id, w.split_day FROM workouts w WHERE w.status = 'done' "
         "AND EXISTS (SELECT 1 FROM sets s WHERE s.workout_id = w.id) "
         "ORDER BY w.date DESC, w.id DESC LIMIT 1").fetchone()
 
@@ -146,7 +146,14 @@ def session_prs(workout_id):
             "block_bests": sorted(block_bests, key=lambda item: item["exercise"])}
 
 
-def start_workout(note, day=None):
+def _check_split_day(c, split_day):
+    if not isinstance(split_day, str) or not c.execute(
+        "SELECT 1 FROM split_day WHERE name = ?", (split_day,)
+    ).fetchone():
+        raise RepsError("split day must be a known training day")
+
+
+def start_workout(note, day=None, split_day=None):
     if note is None:
         note = ""
     if not isinstance(note, str):
@@ -155,11 +162,17 @@ def start_workout(note, day=None):
     c = conn()
     with c:
         c.execute("BEGIN IMMEDIATE")
+        if split_day is not None:
+            _check_split_day(c, split_day)
         existing = open_workout(c)
         if existing:
             if requested is not None and requested != existing["date"]:
                 raise RepsError("close the open workout before starting a different date")
             require_block(c, existing["date"])
+            if split_day is not None:
+                if existing["split_day"] not in (None, split_day):
+                    raise RepsError("use workout correction to change the recorded split day")
+                c.execute("UPDATE workouts SET split_day = ? WHERE id = ?", (split_day, existing["id"]))
             sets_n = c.execute("SELECT COUNT(*) n FROM sets WHERE workout_id = ?", (existing["id"],)).fetchone()["n"]
             last = c.execute("SELECT created FROM sets WHERE workout_id = ? ORDER BY id DESC LIMIT 1", (existing["id"],)).fetchone()
             age_days = (date.today() - date.fromisoformat(existing["date"])).days
@@ -170,8 +183,8 @@ def start_workout(note, day=None):
         block = require_block(c, workout_day)
         if workout_day == date.today().isoformat() and block["end_date"] is not None:
             raise RepsError("this block is closed. Start a new block before logging training")
-        cur = c.execute("INSERT INTO workouts (date, status, notes) VALUES (?, 'open', ?)",
-                        (workout_day, note))
+        cur = c.execute("INSERT INTO workouts (date, status, notes, split_day) VALUES (?, 'open', ?, ?)",
+                        (workout_day, note, split_day))
         return {"workout_id": cur.lastrowid, "reused": False, "date": workout_day}
 
 
@@ -528,7 +541,7 @@ def end_gate_items(c, w, note):
     known = split_all_movements("active", c=c)
     unreconciled = sorted(set(trained) - known)
     if unreconciled:
-        day = best_split_day(trained, c=c) or (split_day_order("active", c=c)[:1] or ["Upper A"])[0]
+        day = w["split_day"] or best_split_day(trained, c=c) or (split_day_order("active", c=c)[:1] or ["Upper A"])[0]
         performed = [r["exercise"] for r in c.execute(
             "SELECT exercise, MIN(id) m FROM sets WHERE workout_id = ? GROUP BY exercise ORDER BY m",
             (w["id"],)).fetchall()]
@@ -597,9 +610,9 @@ def delete_workout(workout_id):
 
 
 def update_workout(workout_id, field, value):
-    allowed = {"notes", "date", "status"}
+    allowed = {"notes", "date", "status", "split_day"}
     if field not in allowed:
-        raise RepsError("field must be one of notes date status")
+        raise RepsError("field must be one of notes date status split_day")
     try:
         workout_id = int(workout_id)
     except (TypeError, ValueError):
@@ -620,6 +633,10 @@ def update_workout(workout_id, field, value):
         new_date = value if field == "date" else row["date"]
         if field in ("date", "status") and new_status != "rest":
             require_block(c, new_date)
+        if field == "split_day":
+            if new_status == "rest":
+                raise RepsError("a rest day cannot have a workout split day")
+            _check_split_day(c, value)
         if field == "status" and value == "open":
             other = c.execute("SELECT id FROM workouts WHERE status = 'open' AND id != ?", (int(workout_id),)).fetchone()
             if other:
@@ -634,8 +651,10 @@ def update_workout(workout_id, field, value):
                 raise RepsError(f"{row['date']} already has a rest row (id {dup['id']}), add a note there instead of doubling up")
         _WORKOUT_FIELD_SQL = {"notes": "UPDATE workouts SET notes = ? WHERE id = ?",
                                 "date": "UPDATE workouts SET date = ? WHERE id = ?",
-                                "status": "UPDATE workouts SET status = ? WHERE id = ?"}
-        c.execute(_WORKOUT_FIELD_SQL[field], (value, int(workout_id)))
+                                "status": "UPDATE workouts SET status = ?, split_day = CASE WHEN ? = 'rest' THEN NULL ELSE split_day END WHERE id = ?",
+                                "split_day": "UPDATE workouts SET split_day = ? WHERE id = ?"}
+        params = (value, value, workout_id) if field == "status" else (value, workout_id)
+        c.execute(_WORKOUT_FIELD_SQL[field], params)
         return {"updated_workout": int(workout_id), "field": field}
 
 

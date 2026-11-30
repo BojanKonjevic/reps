@@ -48,7 +48,7 @@ from reps.vocab import (DeloadScope as Scope,
                          PriorityTier as Tier, SplitVariant as Variant,
                          Verdict)
 SetField = Literal["weight", "reps", "exercise", "note"]
-WorkoutField = Literal["notes", "date", "status"]
+WorkoutField = Literal["notes", "date", "status", "split_day"]
 
 
 def call_domain(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -135,14 +135,15 @@ def block_correct(block_id: int, start_date: str | None = None,
 
 
 @mcp.tool()
-def session_start(note: str = "", day: str | None = None) -> dict:
+def session_start(note: str = "", day: str | None = None, split_day: str | None = None) -> dict:
     """Open a new workout. Workouts are only created explicitly, never auto-created.
 
     Args:
         note: Optional opening note for the session.
         day: Workout date, defaults to today. It must fall inside a training block.
+        split_day: Actual split day the user is training, for example L1.
     """
-    return call_domain(_sessions.start_workout, note, day)
+    return call_domain(_sessions.start_workout, note, day, split_day)
 
 
 @mcp.tool()
@@ -179,7 +180,7 @@ def session_update_workout(workout_id: int, field: WorkoutField, value: str) -> 
 
     Args:
         workout_id: Exact workout id.
-        field: One of notes, date, status.
+        field: One of notes, date, status, split_day.
         value: New value.
     """
     return call_domain(_sessions.update_workout, workout_id, field, value)

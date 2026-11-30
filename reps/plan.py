@@ -41,12 +41,14 @@ def get_plan(slot=None, verbose=False):
     slot_guess = {"day": None, "basis": "no history", "confidence": "low"}
     if slot:
         slot_guess = {"day": slot, "basis": "explicit slot", "confidence": "high"}
+    elif w and w["split_day"] and not stale["is_stale"]:
+        slot_guess = {"day": w["split_day"], "basis": "recorded workout day", "confidence": "high"}
     else:
-        last_with_sets = last_done(c)
+        last_with_sets = last
         if last_with_sets and days:
             trained = {r["exercise"] for r in c.execute(
                 "SELECT DISTINCT exercise FROM sets WHERE workout_id = ?", (last_with_sets["id"],)).fetchall()}
-            match = slot_of_session(list(trained), days)
+            match = slot_of_session(list(trained), days, last_with_sets["split_day"])
             if match["day"] is None and match["candidates"]:
                 slot_guess = {"day": None,
                               "basis": f"last session matches {', '.join(match['candidates'])} equally",
@@ -146,7 +148,7 @@ def get_plan(slot=None, verbose=False):
                 if move not in before_move:
                     before_move[move] = prior_slots(work.items())
                 work[move] = work.get(move, 0) + 1
-            if slot_of_session(list(work), days)["day"] == split_day:
+            if slot_of_session(list(work), days, w["split_day"])["day"] == split_day:
                 open_targets = {row["exercise"]: target_summary(row, w["id"]) for row in c.execute(
                     "SELECT * FROM progression WHERE workout_id = ?", (w["id"],))}
         slots = []

@@ -70,6 +70,24 @@ def test_refusals_surface_as_errors(log_module):
     assert "no open workout" in missing["error"]
 
 
+def test_explicit_split_day_through_mcp(log_module):
+    log_module.set_exercise_mapping("bench", "chest")
+    log_module.set_split("Upper A", 1, "bench", 3)
+    log_module.set_split("Upper B", 1, "bench", 3)
+    assert not call("session_start", {"split_day": "unknown"})["ok"]
+    started = call("session_start", {"split_day": "Upper A"})
+    assert started["ok"]
+    assert call("session_today")["data"]["workout"]["split_day"] == "Upper A"
+    assert not call("session_start", {"split_day": "Upper B"})["ok"]
+    corrected = call("session_update_workout", {
+        "workout_id": started["data"]["workout_id"],
+        "field": "split_day",
+        "value": "Upper B",
+    })
+    assert corrected["ok"]
+    assert call("session_today")["data"]["workout"]["split_day"] == "Upper B"
+
+
 def test_closed_vocabularies_reject_at_the_schema(log_module):
     """Finite domain vocabularies are enforced by tool schemas, before domain logic runs."""
     import pytest

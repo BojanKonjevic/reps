@@ -70,7 +70,7 @@ def exposure_history(c, since: str | None) -> dict[str, list[Exposure]]:
     if since is None:
         return {}
     rows = c.execute(
-        "SELECT w.id AS workout_id, w.date, w.notes, s.exercise, s.weight, s.reps, s.note, "
+        "SELECT w.id AS workout_id, w.date, w.notes, w.split_day, s.exercise, s.weight, s.reps, s.note, "
         "CASE WHEN s.reps <= ? THEN e1rm(s.weight, s.reps) END AS e1rm, "
         "p.verdict, p.next_weight, p.next_reps, p.direction "
         "FROM workouts w JOIN sets s ON s.workout_id = w.id "
@@ -83,7 +83,7 @@ def exposure_history(c, since: str | None) -> dict[str, list[Exposure]]:
         day_map = split_map_at(program, day, c, known_only=True)
         for workout_id, workout_rows in groupby(daily_rows, key=lambda row: row["workout_id"]):
             sets = list(workout_rows)
-            planned_day = slot_of_session(list({s["exercise"] for s in sets}), day_map)["day"]
+            planned_day = slot_of_session(list({s["exercise"] for s in sets}), day_map, sets[0]["split_day"])["day"]
             work: dict[str, int] = {}
             by_lift: dict[str, Exposure] = {}
             for s in sets:

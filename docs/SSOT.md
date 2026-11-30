@@ -49,6 +49,7 @@
 | Stall / slipping                     | `reps/trends.py` + constants                                              | current block lift comparisons and snapshot `tags`                                  | T1    | tests              |
 | Block bodyweight | `reps/blocks.py` derives the median from daily weigh-ins at the edges of finished blocks | Block coach note display | T1 | tests |
 | Training blocks | `reps/blocks.py`, `training_block`, `block_program_change` | Workout date coverage, block comparisons, coach notes, confirmed program-history links | T1 | tests |
+| Recorded workout day | `workouts.split_day`, written by `reps/sessions.py` | plan, adherence, progression, snapshot | T1 | tests |
 | Workout duration | `reps/sessions.py` and `workouts.reported_duration_min` for user-reported time | snapshot `duration_min`, MCP | T1 | tests |
 | Rotation volume | `reps/program.py` derives window length from the active rotation and scales weekly landmarks | Plan, audit, Coach Notes, dashboard, autoreg volume guardrails | T1 | tests |
 | Week bucketing                       | `reps/weeks.py`                                                           | calendar volume and adherence display                 | T1    | tests              |

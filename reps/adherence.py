@@ -111,7 +111,7 @@ def trained_exercises(c, day_iso):
         "WHERE w.date = ? AND w.status = 'done'", (day_iso,)).fetchall()}
 
 
-def match_day(c, trained, day_map=None):
+def match_day(c, trained, day_map=None, recorded_days=None):
     """Best-matching split day for a trained set. Ties and no-overlap give None.
 
     A tie means the session is ambiguous, so it resolves to swapped downstream
@@ -119,6 +119,8 @@ def match_day(c, trained, day_map=None):
     by reps/slots.py. day_map overrides the live split for historical evaluation.
     """
     from .program import parse_active_split_days
+    if recorded_days:
+        return next(iter(recorded_days)) if len(recorded_days) == 1 else None
     if not trained:
         return None
     match = slot_of_session(list(trained), day_map if day_map is not None else parse_active_split_days(c))
@@ -137,7 +139,8 @@ def classify_date(c, rotation, anchor, day_iso, day_map=None):
     if day_map is None:
         from .program import parse_active_split_days
         day_map = parse_active_split_days(c)
-    matched = slot_of_session(list(trained), day_map)["day"] if trained else None
+    recorded = _recorded_days_by_date(c, day_iso, day_iso)
+    matched = match_day(c, trained, day_map, recorded.get(day_iso))
     return _classify_one(day_iso, exp, trained, matched)
 
 
@@ -170,10 +173,23 @@ def _trained_by_date(c, from_iso, to_iso):
     return out
 
 
+def _recorded_days_by_date(c, from_iso, to_iso):
+    days = {}
+    for row in c.execute(
+        "SELECT date, split_day FROM workouts WHERE date BETWEEN ? AND ? "
+        "AND status = 'done' AND split_day IS NOT NULL "
+        "AND EXISTS (SELECT 1 FROM sets WHERE workout_id = workouts.id)",
+        (from_iso, to_iso),
+    ):
+        days.setdefault(row["date"], set()).add(row["split_day"])
+    return days
+
+
 def status_range(c, rotation, anchor, from_iso, to_iso):
     """Classify each date after fetching training and the split once."""
     from .program import parse_active_split_days
     trained_map = _trained_by_date(c, min(from_iso, anchor["date"]), to_iso)
+    recorded = _recorded_days_by_date(c, from_iso, to_iso)
     shifts = schedule_shifts(rotation, anchor, trained_map, from_iso, to_iso)
     day_map = parse_active_split_days(c)
     out = []
@@ -182,7 +198,7 @@ def status_range(c, rotation, anchor, from_iso, to_iso):
     while day <= end:
         iso = day.isoformat()
         trained = trained_map.get(iso, set())
-        matched = slot_of_session(list(trained), day_map)["day"] if trained else None
+        matched = match_day(c, trained, day_map, recorded.get(iso))
         out.append(_classify_one(iso, expected_day(rotation, anchor, iso, shifts[iso]),
                                  trained, matched))
         day += timedelta(days=1)

@@ -115,6 +115,19 @@ def test_session_labels_use_split_on_workout_date(log_module, monkeypatch):
     assert [session["slot_label"] for session in sessions] == ["Upper A", None]
 
 
+def test_recorded_day_wins_over_movement_match(log_module):
+    log = _seeded(log_module)
+    opened = log.start_workout("", split_day="Lower A")
+    log.log_set("bench", 100, 5, "", "chest")
+    close_session(log, "")
+
+    snapshot = log.export_snapshot()
+    assert snapshot["sessions"][0]["slot_label"] == "Lower A"
+    assert snapshot["next_up"]["day"] == "Upper A"
+    log.update_workout(opened["workout_id"], "split_day", "Upper A")
+    assert log.export_snapshot()["sessions"][0]["slot_label"] == "Upper A"
+
+
 def test_pr_flags_first_set_baseline(log_module):
     """PR definition: first set per lift is baseline, later sets need strictly greater e1RM."""
     log = log_module
