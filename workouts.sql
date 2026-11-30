@@ -74,6 +74,7 @@ INSERT INTO "bodyweight" VALUES(31,'2026-11-13',83.0,'');
 INSERT INTO "bodyweight" VALUES(32,'2026-11-16',83.2,'');
 INSERT INTO "bodyweight" VALUES(33,'2026-11-20',83.0,'');
 INSERT INTO "bodyweight" VALUES(34,'2026-11-29',83.9,'');
+INSERT INTO "bodyweight" VALUES(35,'2026-11-30',83.9,'');
 CREATE TABLE compaction (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   last_compacted TEXT NULL,
@@ -645,6 +646,13 @@ INSERT INTO "progression" VALUES(366,60,'bayesian curl','baseline',13.75,9,'up',
 INSERT INTO "progression" VALUES(367,60,'cable pushdown','baseline',35.0,10,'up','','2026-11-29T10:43:29');
 INSERT INTO "progression" VALUES(368,60,'overhead cable extension','baseline',37.5,9,'up','','2026-11-29T10:43:29');
 INSERT INTO "progression" VALUES(369,60,'face pull','baseline',49.0,11,'up','','2026-11-29T10:43:29');
+INSERT INTO "progression" VALUES(370,61,'hack squat','baseline',97.0,8,'up','','2026-11-30T10:18:32');
+INSERT INTO "progression" VALUES(371,61,'leg extension','baseline',117.0,9,'up','','2026-11-30T10:18:32');
+INSERT INTO "progression" VALUES(372,61,'leg press','baseline',145.0,9,'up','','2026-11-30T10:18:32');
+INSERT INTO "progression" VALUES(373,61,'seated leg curl','baseline',63.0,8,'up','','2026-11-30T10:18:32');
+INSERT INTO "progression" VALUES(374,61,'adductor machine','baseline',60.0,9,'up','','2026-11-30T10:18:32');
+INSERT INTO "progression" VALUES(375,61,'crunch machine','baseline',45.0,8,'up','','2026-11-30T10:18:32');
+INSERT INTO "progression" VALUES(376,61,'cable wrist curl','baseline',17.5,11,'up','','2026-11-30T10:18:32');
 CREATE TABLE rotation (
   position INTEGER PRIMARY KEY,
   day TEXT NULL REFERENCES split_day(name) ON UPDATE CASCADE ON DELETE SET NULL
@@ -1510,6 +1518,24 @@ INSERT INTO "sets" VALUES(808,60,'overhead cable extension',37.5,8,'','2026-11-2
 INSERT INTO "sets" VALUES(809,60,'overhead cable extension',37.5,8,'','2026-11-29T10:14:51');
 INSERT INTO "sets" VALUES(810,60,'face pull',49.0,10,'','2026-11-29T10:17:22');
 INSERT INTO "sets" VALUES(811,60,'face pull',49.0,9,'','2026-11-29T10:43:17');
+INSERT INTO "sets" VALUES(812,61,'hack squat',97.0,7,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(813,61,'hack squat',97.0,7,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(814,61,'leg extension',117.0,8,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(815,61,'leg extension',117.0,7,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(816,61,'leg extension',117.0,6,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(817,61,'leg press',145.0,8,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(818,61,'leg press',145.0,7,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(819,61,'seated leg curl',63.0,7,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(820,61,'seated leg curl',63.0,6,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(821,61,'seated leg curl',63.0,6,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(822,61,'adductor machine',60.0,8,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(823,61,'adductor machine',60.0,7,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(824,61,'crunch machine',45.0,7,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(825,61,'crunch machine',45.0,6,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(826,61,'crunch machine',45.0,6,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(827,61,'cable wrist curl',17.5,10,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(828,61,'cable wrist curl',17.5,9,'','2026-11-30T10:18:23');
+INSERT INTO "sets" VALUES(829,61,'cable wrist curl',17.5,9,'','2026-11-30T10:18:23');
 CREATE TABLE split_day (
   name TEXT PRIMARY KEY
 );
@@ -1920,6 +1946,7 @@ INSERT INTO "workouts" VALUES(57,'2026-11-18','done','scale not working, no weig
 INSERT INTO "workouts" VALUES(58,'2026-11-19','done','scale broken, no bodyweight today scale broken, no bw. cable crunch skipped, every stack full at working height.',NULL);
 INSERT INTO "workouts" VALUES(59,'2026-11-20','done','U4, BW 83, ~90min. Evening after college instead of morning, weaker across the board: most lifts back to maintenance loads, only unilateral pushdown moved (16.25x10 PR).',73);
 INSERT INTO "workouts" VALUES(60,'2026-11-29','done','First U1 of Block 2 after nine days off. Neutral-grip pulldowns felt good, though straps do not fit the attachment. Incline dumbbell press hit front delts strongly and felt fine.',88);
+INSERT INTO "workouts" VALUES(61,'2026-11-30','done','',70);
 CREATE INDEX idx_sets_workout ON sets(workout_id);
 CREATE INDEX idx_sets_exercise ON sets(exercise);
 CREATE INDEX idx_bw_date ON bodyweight(date);
