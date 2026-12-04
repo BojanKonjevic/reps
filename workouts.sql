@@ -77,6 +77,7 @@ INSERT INTO "bodyweight" VALUES(34,'2026-11-29',83.9,'');
 INSERT INTO "bodyweight" VALUES(35,'2026-11-30',83.9,'');
 INSERT INTO "bodyweight" VALUES(36,'2026-12-01',83.8,'');
 INSERT INTO "bodyweight" VALUES(37,'2026-12-03',83.9,'');
+INSERT INTO "bodyweight" VALUES(38,'2026-12-04',83.9,'');
 CREATE TABLE compaction (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   last_compacted TEXT NULL,
@@ -676,6 +677,13 @@ INSERT INTO "progression" VALUES(394,63,'bayesian curl','baseline',13.75,10,'up'
 INSERT INTO "progression" VALUES(395,63,'unilateral cable pushdown','baseline',16.25,11,'up','','2026-12-03T10:55:33');
 INSERT INTO "progression" VALUES(396,63,'overhead cable extension','baseline',38.75,11,'up','','2026-12-03T10:55:33');
 INSERT INTO "progression" VALUES(397,63,'face pull','baseline',56.0,10,'up','','2026-12-03T10:55:33');
+INSERT INTO "progression" VALUES(398,64,'leg press','baseline',145.0,10,'up','First L2 in block.','2026-12-04T09:49:28');
+INSERT INTO "progression" VALUES(399,64,'hack squat','baseline',97.0,8,'up','First L2 in block.','2026-12-04T09:49:28');
+INSERT INTO "progression" VALUES(400,64,'leg extension','baseline',117.0,10,'up','First L2 in block.','2026-12-04T09:49:28');
+INSERT INTO "progression" VALUES(401,64,'seated leg curl','baseline',63.0,9,'up','First L2 in block.','2026-12-04T09:49:28');
+INSERT INTO "progression" VALUES(402,64,'adductor machine','baseline',60.0,9,'up','First L2 in block.','2026-12-04T09:49:29');
+INSERT INTO "progression" VALUES(403,64,'crunch machine','baseline',45.0,8,'up','First L2 in block.','2026-12-04T09:49:29');
+INSERT INTO "progression" VALUES(404,64,'cable wrist curl','baseline',17.5,11,'up','First L2 in block.','2026-12-04T09:49:29');
 CREATE TABLE rotation (
   position INTEGER PRIMARY KEY,
   day TEXT NULL REFERENCES split_day(name) ON UPDATE CASCADE ON DELETE SET NULL
@@ -1603,6 +1611,24 @@ INSERT INTO "sets" VALUES(870,63,'overhead cable extension',38.75,10,'','2026-12
 INSERT INTO "sets" VALUES(871,63,'overhead cable extension',38.75,9,'','2026-12-03T10:46:16');
 INSERT INTO "sets" VALUES(872,63,'face pull',56.0,9,'','2026-12-03T10:50:10');
 INSERT INTO "sets" VALUES(873,63,'face pull',56.0,8,'','2026-12-03T10:55:11');
+INSERT INTO "sets" VALUES(874,64,'leg press',145.0,9,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(875,64,'leg press',145.0,8,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(876,64,'leg press',145.0,7,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(877,64,'hack squat',97.0,7,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(878,64,'hack squat',97.0,6,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(879,64,'leg extension',117.0,9,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(880,64,'leg extension',117.0,8,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(881,64,'seated leg curl',63.0,8,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(882,64,'seated leg curl',63.0,7,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(883,64,'adductor machine',60.0,8,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(884,64,'adductor machine',60.0,7,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(885,64,'adductor machine',60.0,6,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(886,64,'crunch machine',45.0,7,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(887,64,'crunch machine',45.0,6,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(888,64,'crunch machine',45.0,6,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(889,64,'cable wrist curl',17.5,10,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(890,64,'cable wrist curl',17.5,9,'','2026-12-04T09:49:21');
+INSERT INTO "sets" VALUES(891,64,'cable wrist curl',17.5,9,'','2026-12-04T09:49:21');
 CREATE TABLE split_day (
   name TEXT PRIMARY KEY
 );
@@ -2016,6 +2042,7 @@ INSERT INTO "workouts" VALUES(60,'2026-11-29','done','First U1 of Block 2 after 
 INSERT INTO "workouts" VALUES(61,'2026-11-30','done','',70,'L1');
 INSERT INTO "workouts" VALUES(62,'2026-12-01','done','First U2 of Block 2. Pulldown opened at 97 × 10, then hit 107 × 6.',NULL,'U2');
 INSERT INTO "workouts" VALUES(63,'2026-12-03','done','First U3 of Block 2. Incline dumbbell press opened at 27.5 × 11, and face pulls reached 56 × 9.',NULL,'U3');
+INSERT INTO "workouts" VALUES(64,'2026-12-04','done','Logged after training. Lying leg curl skipped because the machine was occupied throughout. Start it next L2.',75,'L2');
 CREATE INDEX idx_sets_workout ON sets(workout_id);
 CREATE INDEX idx_sets_exercise ON sets(exercise);
 CREATE INDEX idx_bw_date ON bodyweight(date);
