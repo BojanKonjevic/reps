@@ -78,6 +78,7 @@ INSERT INTO "bodyweight" VALUES(35,'2026-11-30',83.9,'');
 INSERT INTO "bodyweight" VALUES(36,'2026-12-01',83.8,'');
 INSERT INTO "bodyweight" VALUES(37,'2026-12-03',83.9,'');
 INSERT INTO "bodyweight" VALUES(38,'2026-12-04',83.9,'');
+INSERT INTO "bodyweight" VALUES(39,'2026-12-07',83.8,'');
 CREATE TABLE compaction (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   last_compacted TEXT NULL,
@@ -98,6 +99,8 @@ CREATE TABLE flags (
   created TEXT NOT NULL,
   consumed_at TEXT
 );
+INSERT INTO "flags" VALUES(1,'machine preacher curl','67 × 9 at 87.1 e1RM versus 80 planned.','2026-12-07T11:30:58','2026-12-07T11:31:02');
+INSERT INTO "flags" VALUES(2,'cable pushdown','35 × 12 at 49 e1RM versus 46.7 planned.','2026-12-07T11:30:58','2026-12-07T11:31:02');
 CREATE TABLE goal_checkpoints (
   goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
   session_no INTEGER NOT NULL,
@@ -695,6 +698,17 @@ INSERT INTO "progression" VALUES(412,65,'machine preacher curl','baseline',60.0,
 INSERT INTO "progression" VALUES(413,65,'ezbar skullcrusher','baseline',47.5,9,'up','','2026-12-05T11:34:36');
 INSERT INTO "progression" VALUES(414,65,'unilateral cable pushdown','baseline',16.25,10,'up','','2026-12-05T11:34:36');
 INSERT INTO "progression" VALUES(415,65,'rear delt cable fly','baseline',12.5,9,'up','','2026-12-05T11:34:36');
+INSERT INTO "progression" VALUES(416,66,'pec deck','miss',105.0,10,'up','First set 105 × 9, below the 102.5 × 11 target in e1RM.','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(417,66,'cable lat raise','baseline',15.0,11,'up','Moved after machine lateral raises and incline press.','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(418,66,'incline dumbbell press','hit',25.0,11,'up','','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(419,66,'machine lat raise','baseline',82.5,9,'up','Moved ahead of incline press and cable lateral raises.','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(420,66,'neutral-grip pulldown','hit',87.0,8,'up','','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(421,66,'single-arm dumbbell row','hit',30.0,10,'up','','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(422,66,'machine preacher curl','hit',67.0,10,'up','','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(423,66,'bayesian curl','hit',15.0,9,'up','','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(424,66,'cable pushdown','hit',35.625,12,'up','','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(425,66,'overhead cable extension','hit',37.5,11,'up','','2026-12-07T11:30:58');
+INSERT INTO "progression" VALUES(426,66,'face pull','hit',56.0,11,'up','','2026-12-07T11:30:58');
 CREATE TABLE rotation (
   position INTEGER PRIMARY KEY,
   day TEXT NULL REFERENCES split_day(name) ON UPDATE CASCADE ON DELETE SET NULL
@@ -1663,6 +1677,29 @@ INSERT INTO "sets" VALUES(911,65,'unilateral cable pushdown',16.25,9,'','2026-12
 INSERT INTO "sets" VALUES(912,65,'unilateral cable pushdown',16.25,8,'','2026-12-05T11:27:08');
 INSERT INTO "sets" VALUES(913,65,'rear delt cable fly',12.5,8,'','2026-12-05T11:31:17');
 INSERT INTO "sets" VALUES(914,65,'rear delt cable fly',12.5,7,'','2026-12-05T11:34:05');
+INSERT INTO "sets" VALUES(915,66,'pec deck',105.0,9,'','2026-12-07T10:15:47');
+INSERT INTO "sets" VALUES(916,66,'pec deck',105.0,8,'','2026-12-07T10:18:38');
+INSERT INTO "sets" VALUES(917,66,'pec deck',105.0,7,'','2026-12-07T10:22:43');
+INSERT INTO "sets" VALUES(918,66,'machine lat raise',82.5,8,'','2026-12-07T10:24:46');
+INSERT INTO "sets" VALUES(919,66,'machine lat raise',82.5,7,'','2026-12-07T10:28:22');
+INSERT INTO "sets" VALUES(920,66,'incline dumbbell press',25.0,10,'','2026-12-07T10:32:17');
+INSERT INTO "sets" VALUES(921,66,'incline dumbbell press',25.0,9,'','2026-12-07T10:36:17');
+INSERT INTO "sets" VALUES(922,66,'cable lat raise',15.0,10,'','2026-12-07T10:41:38');
+INSERT INTO "sets" VALUES(923,66,'cable lat raise',15.0,9,'','2026-12-07T10:44:01');
+INSERT INTO "sets" VALUES(924,66,'neutral-grip pulldown',87.0,7,'','2026-12-07T10:49:17');
+INSERT INTO "sets" VALUES(925,66,'neutral-grip pulldown',87.0,7,'','2026-12-07T10:50:10');
+INSERT INTO "sets" VALUES(926,66,'single-arm dumbbell row',30.0,9,'','2026-12-07T10:54:54');
+INSERT INTO "sets" VALUES(927,66,'single-arm dumbbell row',30.0,8,'','2026-12-07T11:02:51');
+INSERT INTO "sets" VALUES(928,66,'machine preacher curl',67.0,9,'','2026-12-07T11:04:32');
+INSERT INTO "sets" VALUES(929,66,'machine preacher curl',67.0,8,'','2026-12-07T11:08:31');
+INSERT INTO "sets" VALUES(930,66,'bayesian curl',15.0,8,'','2026-12-07T11:11:03');
+INSERT INTO "sets" VALUES(931,66,'bayesian curl',15.0,7,'','2026-12-07T11:14:13');
+INSERT INTO "sets" VALUES(932,66,'cable pushdown',35.0,12,'','2026-12-07T11:16:37');
+INSERT INTO "sets" VALUES(933,66,'cable pushdown',36.25,10,'','2026-12-07T11:19:51');
+INSERT INTO "sets" VALUES(934,66,'overhead cable extension',37.5,10,'','2026-12-07T11:22:44');
+INSERT INTO "sets" VALUES(935,66,'overhead cable extension',37.5,9,'','2026-12-07T11:30:03');
+INSERT INTO "sets" VALUES(936,66,'face pull',56.0,10,'','2026-12-07T11:30:36');
+INSERT INTO "sets" VALUES(937,66,'face pull',56.0,9,'','2026-12-07T11:30:36');
 CREATE TABLE split_day (
   name TEXT PRIMARY KEY
 );
@@ -2078,6 +2115,7 @@ INSERT INTO "workouts" VALUES(62,'2026-12-01','done','First U2 of Block 2. Pulld
 INSERT INTO "workouts" VALUES(63,'2026-12-03','done','First U3 of Block 2. Incline dumbbell press opened at 27.5 × 11, and face pulls reached 56 × 9.',NULL,'U3');
 INSERT INTO "workouts" VALUES(64,'2026-12-04','done','Logged after training. Lying leg curl skipped because the machine was occupied throughout. Start it next L2.',75,'L2');
 INSERT INTO "workouts" VALUES(65,'2026-12-05','done','First U4 of Block 2. Gym scale was out of order.',NULL,'U4');
+INSERT INTO "workouts" VALUES(66,'2026-12-07','done','Swapped the lateral raise order because the cable was occupied. Neutral-grip pulldown hit 87 × 7 twice.',NULL,'U1');
 CREATE INDEX idx_sets_workout ON sets(workout_id);
 CREATE INDEX idx_sets_exercise ON sets(exercise);
 CREATE INDEX idx_bw_date ON bodyweight(date);
