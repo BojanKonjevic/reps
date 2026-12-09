@@ -80,6 +80,7 @@ INSERT INTO "bodyweight" VALUES(37,'2026-12-03',83.9,'');
 INSERT INTO "bodyweight" VALUES(38,'2026-12-04',83.9,'');
 INSERT INTO "bodyweight" VALUES(39,'2026-12-07',83.8,'');
 INSERT INTO "bodyweight" VALUES(40,'2026-12-08',83.9,'');
+INSERT INTO "bodyweight" VALUES(41,'2026-12-09',84.0,'');
 CREATE TABLE compaction (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   last_compacted TEXT NULL,
@@ -164,6 +165,7 @@ INSERT INTO "lift" VALUES('bench',0);
 INSERT INTO "lift" VALUES('incline dumbbell press',0);
 INSERT INTO "lift" VALUES('neutral-grip pulldown',0);
 INSERT INTO "lift" VALUES('single-arm dumbbell row',0);
+INSERT INTO "lift" VALUES('reverse pec deck',0);
 CREATE TABLE lift_muscle (
   exercise TEXT NOT NULL REFERENCES lift(exercise) ON UPDATE CASCADE ON DELETE CASCADE,
   muscle TEXT NOT NULL,
@@ -219,6 +221,7 @@ INSERT INTO "lift_muscle" VALUES('incline dumbbell press','chest');
 INSERT INTO "lift_muscle" VALUES('incline dumbbell press','front delts');
 INSERT INTO "lift_muscle" VALUES('neutral-grip pulldown','back');
 INSERT INTO "lift_muscle" VALUES('single-arm dumbbell row','back');
+INSERT INTO "lift_muscle" VALUES('reverse pec deck','rear delts');
 CREATE TABLE movement_note (
   id INTEGER PRIMARY KEY,
   exercise TEXT NOT NULL REFERENCES lift(exercise) ON UPDATE CASCADE,
@@ -718,6 +721,16 @@ INSERT INTO "progression" VALUES(430,67,'lying leg curl','baseline',74.0,11,'up'
 INSERT INTO "progression" VALUES(431,67,'adductor machine','hit',60.0,10,'up','','2026-12-08T11:30:37');
 INSERT INTO "progression" VALUES(432,67,'crunch machine','hit',45.0,9,'up','','2026-12-08T11:30:38');
 INSERT INTO "progression" VALUES(433,67,'cable wrist curl','miss',17.5,11,'flat','','2026-12-08T11:30:38');
+INSERT INTO "progression" VALUES(434,68,'straight bar pulldown','hit',107.0,8,'up','','2026-12-09T11:50:07');
+INSERT INTO "progression" VALUES(435,68,'machine lat raise','hit',82.5,10,'up','','2026-12-09T11:50:08');
+INSERT INTO "progression" VALUES(436,68,'hammer strength press','hit',80.0,7,'up','75x9 e1rm 97.5, well past prior 75x7','2026-12-09T11:50:09');
+INSERT INTO "progression" VALUES(437,68,'cable lat raise','hit',16.25,10,'up','','2026-12-09T11:50:10');
+INSERT INTO "progression" VALUES(438,68,'hammer strength row','hit',150.0,8,'up','','2026-12-09T11:50:10');
+INSERT INTO "progression" VALUES(439,68,'incline dumbbell curl','hit',22.5,5,'up','','2026-12-09T11:50:13');
+INSERT INTO "progression" VALUES(440,68,'machine preacher curl','hit',67.0,8,'up','','2026-12-09T11:50:14');
+INSERT INTO "progression" VALUES(441,68,'ezbar skullcrusher','hit',50.0,8,'up','','2026-12-09T11:50:15');
+INSERT INTO "progression" VALUES(442,68,'cable pushdown','hit',36.25,11,'up','','2026-12-09T11:50:15');
+INSERT INTO "progression" VALUES(443,68,'reverse pec deck','baseline',57.5,9,'up','','2026-12-09T11:50:16');
 CREATE TABLE rotation (
   position INTEGER PRIMARY KEY,
   day TEXT NULL REFERENCES split_day(name) ON UPDATE CASCADE ON DELETE SET NULL
@@ -1727,6 +1740,28 @@ INSERT INTO "sets" VALUES(952,67,'crunch machine',45.0,6,'','2026-12-08T11:30:01
 INSERT INTO "sets" VALUES(953,67,'cable wrist curl',17.5,10,'','2026-12-08T11:30:33');
 INSERT INTO "sets" VALUES(954,67,'cable wrist curl',17.5,10,'','2026-12-08T11:30:33');
 INSERT INTO "sets" VALUES(955,67,'cable wrist curl',17.5,9,'','2026-12-08T11:30:33');
+INSERT INTO "sets" VALUES(956,68,'straight bar pulldown',107.0,7,'','2026-12-09T10:24:26');
+INSERT INTO "sets" VALUES(957,68,'straight bar pulldown',107.0,6,'','2026-12-09T10:28:21');
+INSERT INTO "sets" VALUES(958,68,'straight bar pulldown',97.0,8,'','2026-12-09T10:32:57');
+INSERT INTO "sets" VALUES(959,68,'machine lat raise',82.5,9,'','2026-12-09T10:35:28');
+INSERT INTO "sets" VALUES(960,68,'machine lat raise',82.5,7,'','2026-12-09T10:41:33');
+INSERT INTO "sets" VALUES(961,68,'hammer strength press',75.0,9,'','2026-12-09T10:44:06');
+INSERT INTO "sets" VALUES(962,68,'hammer strength press',75.0,6,'','2026-12-09T10:48:05');
+INSERT INTO "sets" VALUES(963,68,'hammer strength press',75.0,5,'','2026-12-09T10:49:44');
+INSERT INTO "sets" VALUES(964,68,'cable lat raise',16.25,9,'','2026-12-09T10:52:38');
+INSERT INTO "sets" VALUES(965,68,'cable lat raise',16.25,8,'','2026-12-09T11:01:01');
+INSERT INTO "sets" VALUES(966,68,'hammer strength row',150.0,7,'','2026-12-09T11:11:50');
+INSERT INTO "sets" VALUES(967,68,'hammer strength row',150.0,6,'','2026-12-09T11:11:51');
+INSERT INTO "sets" VALUES(968,68,'incline dumbbell curl',20.0,8,'','2026-12-09T11:15:46');
+INSERT INTO "sets" VALUES(969,68,'incline dumbbell curl',20.0,6,'','2026-12-09T11:20:05');
+INSERT INTO "sets" VALUES(970,68,'machine preacher curl',67.0,7,'','2026-12-09T11:22:54');
+INSERT INTO "sets" VALUES(971,68,'machine preacher curl',67.0,6,'','2026-12-09T11:25:59');
+INSERT INTO "sets" VALUES(972,68,'ezbar skullcrusher',47.5,9,'','2026-12-09T11:34:21');
+INSERT INTO "sets" VALUES(973,68,'ezbar skullcrusher',47.5,7,'','2026-12-09T11:36:45');
+INSERT INTO "sets" VALUES(974,68,'cable pushdown',36.25,10,'','2026-12-09T11:40:22');
+INSERT INTO "sets" VALUES(975,68,'cable pushdown',36.25,10,'','2026-12-09T11:43:17');
+INSERT INTO "sets" VALUES(976,68,'reverse pec deck',57.5,8,'','2026-12-09T11:46:30');
+INSERT INTO "sets" VALUES(977,68,'reverse pec deck',57.5,8,'','2026-12-09T11:49:26');
 CREATE TABLE split_day (
   name TEXT PRIMARY KEY
 );
@@ -1921,7 +1956,6 @@ INSERT INTO "split_slot_lift" VALUES(73,0,'ezbar skullcrusher');
 INSERT INTO "split_slot_lift" VALUES(74,0,'ezbar skullcrusher');
 INSERT INTO "split_slot_lift" VALUES(75,0,'cable pushdown');
 INSERT INTO "split_slot_lift" VALUES(76,0,'cable pushdown');
-INSERT INTO "split_slot_lift" VALUES(77,0,'rear delt cable fly');
 INSERT INTO "split_slot_lift" VALUES(78,0,'rear delt cable fly');
 INSERT INTO "split_slot_lift" VALUES(80,0,'hammer strength press');
 INSERT INTO "split_slot_lift" VALUES(81,0,'dumbbell lat raise');
@@ -1959,7 +1993,6 @@ INSERT INTO "split_slot_lift" VALUES(147,0,'incline dumbbell curl');
 INSERT INTO "split_slot_lift" VALUES(148,0,'machine preacher curl');
 INSERT INTO "split_slot_lift" VALUES(149,0,'ezbar skullcrusher');
 INSERT INTO "split_slot_lift" VALUES(150,0,'unilateral cable pushdown');
-INSERT INTO "split_slot_lift" VALUES(151,0,'rear delt cable fly');
 INSERT INTO "split_slot_lift" VALUES(37,0,'pec deck');
 INSERT INTO "split_slot_lift" VALUES(41,0,'incline dumbbell press');
 INSERT INTO "split_slot_lift" VALUES(45,0,'neutral-grip pulldown');
@@ -1990,6 +2023,8 @@ INSERT INTO "split_slot_lift" VALUES(145,0,'pec deck');
 INSERT INTO "split_slot_lift" VALUES(146,0,'cable pullover');
 INSERT INTO "split_slot_lift" VALUES(155,0,'seated leg curl');
 INSERT INTO "split_slot_lift" VALUES(155,1,'lying leg curl');
+INSERT INTO "split_slot_lift" VALUES(77,0,'reverse pec deck');
+INSERT INTO "split_slot_lift" VALUES(151,0,'reverse pec deck');
 CREATE TABLE state_change (
   id INTEGER PRIMARY KEY,
   domain TEXT NOT NULL CHECK (domain IN ('program', 'priority', 'goal', 'deload', 'rule', 'rotation')),
@@ -2058,6 +2093,8 @@ INSERT INTO "state_change" VALUES(52,'program','active:U4','2026-11-28','2026-11
 INSERT INTO "state_change" VALUES(53,'program','active:U4','2026-11-28','2026-11-28T19:13:06','{"day": "U4", "slots": [{"movements": "straight bar pulldown", "sets": 2, "slot": 1}, {"movements": "machine lat raise", "sets": 2, "slot": 2}, {"movements": "hammer strength press", "sets": 3, "slot": 3}, {"movements": "dumbbell lat raise", "sets": 2, "slot": 4}, {"movements": "pec deck", "sets": 2, "slot": 5}, {"movements": "straight bar pulldown", "sets": 2, "slot": 6}, {"movements": "incline dumbbell curl", "sets": 2, "slot": 7}, {"movements": "machine preacher curl", "sets": 2, "slot": 8}, {"movements": "ezbar skullcrusher", "sets": 2, "slot": 9}, {"movements": "unilateral cable pushdown", "sets": 2, "slot": 10}, {"movements": "rear delt cable fly", "sets": 2, "slot": 11}], "variant": "active"}','{"day": "U4", "slots": [{"movements": "straight bar pulldown", "sets": 2, "slot": 1}, {"movements": "machine lat raise", "sets": 2, "slot": 2}, {"movements": "hammer strength press", "sets": 3, "slot": 3}, {"movements": "dumbbell lat raise", "sets": 2, "slot": 4}, {"movements": "pec deck", "sets": 2, "slot": 5}, {"movements": "cable pullover", "sets": 2, "slot": 6}, {"movements": "incline dumbbell curl", "sets": 2, "slot": 7}, {"movements": "machine preacher curl", "sets": 2, "slot": 8}, {"movements": "ezbar skullcrusher", "sets": 2, "slot": 9}, {"movements": "unilateral cable pushdown", "sets": 2, "slot": 10}, {"movements": "rear delt cable fly", "sets": 2, "slot": 11}], "variant": "active"}','Block 2 review: fresh straight-bar pulldowns, Hammer Strength press and pec deck for chest, and pullovers in place of the fourth row exposure.',NULL,NULL,3);
 INSERT INTO "state_change" VALUES(54,'rule','16','2026-11-28','2026-11-28T19:36:27','{"action": "add", "expiry": null, "rule_id": 16, "status": null, "subject": null, "text": null}','{"action": "add", "expiry": null, "rule_id": 16, "status": "active", "subject": "progression", "text": "Default to the smallest progression. If the next rep fits the intended range, prescribe one more rep at the same load. If raising the load, use the smallest verified equipment increment and the fewest reps in range that beat the chosen anchor. Call it a PR attempt only when it would beat the actual all-time record. Larger jumps require recent repeated overperformance on that lift or a deliberate ramp from lighter opening loads in a new block. State the reason when using an exception. Log extra reps if actually performed."}','User approved minimum-step coaching after reviewing the saved Block 1 targets.',NULL,NULL,0);
 INSERT INTO "state_change" VALUES(55,'program','active:L1','2026-12-08','2026-12-08T10:54:29','{"day": "L1", "slots": [{"movements": "hack squat", "sets": 2, "slot": 1}, {"movements": "leg extension", "sets": 3, "slot": 2}, {"movements": "leg press", "sets": 2, "slot": 3}, {"movements": "seated leg curl", "sets": 3, "slot": 4}, {"movements": "adductor machine", "sets": 2, "slot": 5}, {"movements": "crunch machine", "sets": 3, "slot": 6}, {"movements": "cable wrist curl", "sets": 3, "slot": 7}], "variant": "active"}','{"day": "L1", "slots": [{"movements": "hack squat", "sets": 2, "slot": 1}, {"movements": "leg extension", "sets": 3, "slot": 2}, {"movements": "leg press", "sets": 2, "slot": 3}, {"movements": "seated leg curl / lying leg curl", "sets": 3, "slot": 4}, {"movements": "adductor machine", "sets": 2, "slot": 5}, {"movements": "crunch machine", "sets": 3, "slot": 6}, {"movements": "cable wrist curl", "sets": 3, "slot": 7}], "variant": "active"}','Seated leg curl machine occupied, one-off swap to lying leg curl for this session; kept both as alternates on L1 slot 4.',NULL,NULL,0);
+INSERT INTO "state_change" VALUES(56,'program','active:U2','2026-12-09','2026-12-09T11:46:32','{"day": "U2", "slots": [{"movements": "straight bar pulldown", "sets": 3, "slot": 1}, {"movements": "machine lat raise", "sets": 2, "slot": 2}, {"movements": "hammer strength press", "sets": 3, "slot": 3}, {"movements": "cable lat raise", "sets": 2, "slot": 4}, {"movements": "hammer strength row", "sets": 2, "slot": 5}, {"movements": "incline dumbbell curl", "sets": 2, "slot": 6}, {"movements": "machine preacher curl", "sets": 2, "slot": 7}, {"movements": "ezbar skullcrusher", "sets": 2, "slot": 8}, {"movements": "cable pushdown", "sets": 2, "slot": 9}, {"movements": "rear delt cable fly", "sets": 2, "slot": 10}], "variant": "active"}','{"day": "U2", "slots": [{"movements": "straight bar pulldown", "sets": 3, "slot": 1}, {"movements": "machine lat raise", "sets": 2, "slot": 2}, {"movements": "hammer strength press", "sets": 3, "slot": 3}, {"movements": "cable lat raise", "sets": 2, "slot": 4}, {"movements": "hammer strength row", "sets": 2, "slot": 5}, {"movements": "incline dumbbell curl", "sets": 2, "slot": 6}, {"movements": "machine preacher curl", "sets": 2, "slot": 7}, {"movements": "ezbar skullcrusher", "sets": 2, "slot": 8}, {"movements": "cable pushdown", "sets": 2, "slot": 9}, {"movements": "reverse pec deck", "sets": 2, "slot": 10}], "variant": "active"}','Rear delt cable fly makes hands sweaty, not fully stimulating before grip gives out; user swapping to reverse pec deck',NULL,NULL,0);
+INSERT INTO "state_change" VALUES(57,'program','active:U4','2026-12-09','2026-12-09T11:46:33','{"day": "U4", "slots": [{"movements": "straight bar pulldown", "sets": 2, "slot": 1}, {"movements": "machine lat raise", "sets": 2, "slot": 2}, {"movements": "hammer strength press", "sets": 3, "slot": 3}, {"movements": "dumbbell lat raise", "sets": 2, "slot": 4}, {"movements": "pec deck", "sets": 2, "slot": 5}, {"movements": "cable pullover", "sets": 2, "slot": 6}, {"movements": "incline dumbbell curl", "sets": 2, "slot": 7}, {"movements": "machine preacher curl", "sets": 2, "slot": 8}, {"movements": "ezbar skullcrusher", "sets": 2, "slot": 9}, {"movements": "unilateral cable pushdown", "sets": 2, "slot": 10}, {"movements": "rear delt cable fly", "sets": 2, "slot": 11}], "variant": "active"}','{"day": "U4", "slots": [{"movements": "straight bar pulldown", "sets": 2, "slot": 1}, {"movements": "machine lat raise", "sets": 2, "slot": 2}, {"movements": "hammer strength press", "sets": 3, "slot": 3}, {"movements": "dumbbell lat raise", "sets": 2, "slot": 4}, {"movements": "pec deck", "sets": 2, "slot": 5}, {"movements": "cable pullover", "sets": 2, "slot": 6}, {"movements": "incline dumbbell curl", "sets": 2, "slot": 7}, {"movements": "machine preacher curl", "sets": 2, "slot": 8}, {"movements": "ezbar skullcrusher", "sets": 2, "slot": 9}, {"movements": "unilateral cable pushdown", "sets": 2, "slot": 10}, {"movements": "reverse pec deck", "sets": 2, "slot": 11}], "variant": "active"}','Rear delt cable fly makes hands sweaty, not fully stimulating before grip gives out; user swapping to reverse pec deck',NULL,NULL,0);
 CREATE TABLE training_block (
   id INTEGER PRIMARY KEY,
   start_date TEXT NOT NULL UNIQUE,
@@ -2146,6 +2183,7 @@ INSERT INTO "workouts" VALUES(64,'2026-12-04','done','Logged after training. Lyi
 INSERT INTO "workouts" VALUES(65,'2026-12-05','done','First U4 of Block 2. Gym scale was out of order.',NULL,'U4');
 INSERT INTO "workouts" VALUES(66,'2026-12-07','done','Swapped the lateral raise order because the cable was occupied. Neutral-grip pulldown hit 87 × 7 twice.',NULL,'U1');
 INSERT INTO "workouts" VALUES(67,'2026-12-08','done','Seated leg curl occupied, swapped to lying leg curl (cold start, seeded 74x10). Cable wrist curl under 17.5x11 target.',NULL,'L1');
+INSERT INTO "workouts" VALUES(68,'2026-12-09','done','U2. Strong: hammer press 75x9, pulldown 107x7, hammer row 150x7. Swapped rear delt cable fly to reverse pec deck (sweaty hands).',NULL,'U2');
 CREATE INDEX idx_sets_workout ON sets(workout_id);
 CREATE INDEX idx_sets_exercise ON sets(exercise);
 CREATE INDEX idx_bw_date ON bodyweight(date);
