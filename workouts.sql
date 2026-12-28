@@ -88,6 +88,7 @@ INSERT INTO "bodyweight" VALUES(45,'2026-12-18',83.4,'');
 INSERT INTO "bodyweight" VALUES(46,'2026-12-19',83.2,'');
 INSERT INTO "bodyweight" VALUES(47,'2026-12-24',82.7,'');
 INSERT INTO "bodyweight" VALUES(48,'2026-12-27',82.1,'fasted pre-workout');
+INSERT INTO "bodyweight" VALUES(49,'2026-12-28',82.5,'pre-workout, fasted');
 CREATE TABLE compaction (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   last_compacted TEXT NULL,
@@ -837,6 +838,14 @@ INSERT INTO "progression" VALUES(538,82,'cable pushdown','hit',41.25,11,'up','ju
 INSERT INTO "progression" VALUES(539,82,'bayesian curl','hit',15.0,11,'up','','2026-12-27T11:12:43');
 INSERT INTO "progression" VALUES(540,82,'overhead cable extension','hold',41.25,10,'up','jumped to 41.25x9 twice, e1RM below 38.75x12 block best','2026-12-27T11:12:43');
 INSERT INTO "progression" VALUES(541,82,'face pull','hit',63.0,8,'up','56x12 PR at rep cap, bump load','2026-12-27T11:12:43');
+INSERT INTO "progression" VALUES(542,83,'hack squat','hit',102.0,12,'up','','2026-12-28T11:13:14');
+INSERT INTO "progression" VALUES(543,83,'leg extension','hit',124.0,10,'up','','2026-12-28T11:13:14');
+INSERT INTO "progression" VALUES(544,83,'seated leg curl','hit',77.0,10,'up','','2026-12-28T11:13:15');
+INSERT INTO "progression" VALUES(545,83,'leg press','hit',145.0,12,'up','','2026-12-28T11:13:15');
+INSERT INTO "progression" VALUES(546,83,'lying leg curl','hold',74.0,11,'flat','','2026-12-28T11:13:15');
+INSERT INTO "progression" VALUES(547,83,'adductor machine','hit',60.0,11,'up','','2026-12-28T11:13:16');
+INSERT INTO "progression" VALUES(548,83,'crunch machine','hold',45.0,10,'flat','','2026-12-28T11:13:16');
+INSERT INTO "progression" VALUES(549,83,'cable wrist curl','hit',17.5,12,'up','','2026-12-28T11:13:16');
 CREATE TABLE rotation (
   position INTEGER PRIMARY KEY,
   day TEXT NULL REFERENCES split_day(name) ON UPDATE CASCADE ON DELETE SET NULL
@@ -2085,6 +2094,28 @@ INSERT INTO "sets" VALUES(1190,82,'overhead cable extension',41.25,9,'','2026-12
 INSERT INTO "sets" VALUES(1191,82,'overhead cable extension',41.25,9,'','2026-12-27T11:06:42');
 INSERT INTO "sets" VALUES(1192,82,'face pull',56.0,12,'','2026-12-27T11:08:51');
 INSERT INTO "sets" VALUES(1193,82,'face pull',56.0,8,'','2026-12-27T11:08:54');
+INSERT INTO "sets" VALUES(1194,83,'hack squat',102.0,11,'','2026-12-28T10:11:43');
+INSERT INTO "sets" VALUES(1195,83,'hack squat',102.0,8,'','2026-12-28T10:18:07');
+INSERT INTO "sets" VALUES(1196,83,'leg extension',117.0,12,'','2026-12-28T10:22:05');
+INSERT INTO "sets" VALUES(1197,83,'leg extension',117.0,9,'','2026-12-28T10:26:46');
+INSERT INTO "sets" VALUES(1198,83,'leg extension',110.0,8,'','2026-12-28T10:31:15');
+INSERT INTO "sets" VALUES(1199,83,'seated leg curl',70.0,12,'','2026-12-28T10:39:21');
+INSERT INTO "sets" VALUES(1200,83,'seated leg curl',77.0,9,'','2026-12-28T10:43:41');
+INSERT INTO "sets" VALUES(1201,83,'seated leg curl',63.0,7,'high fatigue','2026-12-28T10:46:53');
+INSERT INTO "sets" VALUES(1202,83,'leg press',145.0,11,'','2026-12-28T10:50:38');
+INSERT INTO "sets" VALUES(1203,83,'leg press',145.0,8,'','2026-12-28T10:52:09');
+INSERT INTO "sets" VALUES(1204,83,'leg press',145.0,7,'','2026-12-28T10:52:09');
+INSERT INTO "sets" VALUES(1205,83,'lying leg curl',74.0,10,'seated killed me','2026-12-28T10:54:31');
+INSERT INTO "sets" VALUES(1206,83,'lying leg curl',67.0,8,'fatigue from seated massive','2026-12-28T10:58:46');
+INSERT INTO "sets" VALUES(1207,83,'lying leg curl',67.0,6,'','2026-12-28T10:58:47');
+INSERT INTO "sets" VALUES(1208,83,'adductor machine',60.0,10,'','2026-12-28T11:00:32');
+INSERT INTO "sets" VALUES(1209,83,'adductor machine',60.0,8,'','2026-12-28T11:00:32');
+INSERT INTO "sets" VALUES(1210,83,'crunch machine',45.0,9,'','2026-12-28T11:02:58');
+INSERT INTO "sets" VALUES(1211,83,'crunch machine',45.0,8,'','2026-12-28T11:02:58');
+INSERT INTO "sets" VALUES(1212,83,'crunch machine',45.0,6,'','2026-12-28T11:02:58');
+INSERT INTO "sets" VALUES(1213,83,'cable wrist curl',17.5,11,'','2026-12-28T11:12:28');
+INSERT INTO "sets" VALUES(1214,83,'cable wrist curl',17.5,8,'','2026-12-28T11:12:28');
+INSERT INTO "sets" VALUES(1215,83,'cable wrist curl',17.5,7,'','2026-12-28T11:12:29');
 CREATE TABLE split_day (
   name TEXT PRIMARY KEY
 );
@@ -2522,6 +2553,7 @@ INSERT INTO "workouts" VALUES(79,'2026-12-23','done','Logged after training. Ful
 INSERT INTO "workouts" VALUES(80,'2026-12-24','done','U4, order swapped on busy machines: db lat raise before hammer strength press, cable pullover before pec deck. 4 PRs: machine lat raise 85x11, hammer strength press 80x8, cable pullover 48.75x9, reverse pec deck 77.5x11. Pulldown 117x5 heavy, dropped to 107x9.',NULL,'U4');
 INSERT INTO "workouts" VALUES(81,'2026-12-26','rest','college',NULL,NULL);
 INSERT INTO "workouts" VALUES(82,'2026-12-27','done','U1 complete in cut, 5 PRs (pulldown 87x10, row 30x11, preacher 74x9, pushdown 41.25x10, face pull 56x12), cable lat raise block best 17.5x11, pec deck faded to 102.5x7 last set.',NULL,'U1');
+INSERT INTO "workouts" VALUES(83,'2026-12-28','done','Seated leg curl before press (press taken), added lying leg curl; massive fatigue from seated. bw 82.5 fasted.',NULL,'L1');
 CREATE INDEX idx_sets_workout ON sets(workout_id);
 CREATE INDEX idx_sets_exercise ON sets(exercise);
 CREATE INDEX idx_bw_date ON bodyweight(date);
