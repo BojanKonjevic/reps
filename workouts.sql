@@ -2554,6 +2554,7 @@ INSERT INTO "workouts" VALUES(80,'2026-12-24','done','U4, order swapped on busy 
 INSERT INTO "workouts" VALUES(81,'2026-12-26','rest','college',NULL,NULL);
 INSERT INTO "workouts" VALUES(82,'2026-12-27','done','U1 complete in cut, 5 PRs (pulldown 87x10, row 30x11, preacher 74x9, pushdown 41.25x10, face pull 56x12), cable lat raise block best 17.5x11, pec deck faded to 102.5x7 last set.',NULL,'U1');
 INSERT INTO "workouts" VALUES(83,'2026-12-28','done','Seated leg curl before press (press taken), added lying leg curl; massive fatigue from seated. bw 82.5 fasted.',NULL,'L1');
+INSERT INTO "workouts" VALUES(84,'2026-12-29','rest','New Year schedule, not training today. Going tomorrow Dec 30 and then Jan 2 instead.',NULL,NULL);
 CREATE INDEX idx_sets_workout ON sets(workout_id);
 CREATE INDEX idx_sets_exercise ON sets(exercise);
 CREATE INDEX idx_bw_date ON bodyweight(date);
