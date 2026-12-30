@@ -89,6 +89,7 @@ INSERT INTO "bodyweight" VALUES(46,'2026-12-19',83.2,'');
 INSERT INTO "bodyweight" VALUES(47,'2026-12-24',82.7,'');
 INSERT INTO "bodyweight" VALUES(48,'2026-12-27',82.1,'fasted pre-workout');
 INSERT INTO "bodyweight" VALUES(49,'2026-12-28',82.5,'pre-workout, fasted');
+INSERT INTO "bodyweight" VALUES(50,'2026-12-30',82.4,'');
 CREATE TABLE compaction (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   last_compacted TEXT NULL,
@@ -846,6 +847,16 @@ INSERT INTO "progression" VALUES(546,83,'lying leg curl','hold',74.0,11,'flat','
 INSERT INTO "progression" VALUES(547,83,'adductor machine','hit',60.0,11,'up','','2026-12-28T11:13:16');
 INSERT INTO "progression" VALUES(548,83,'crunch machine','hold',45.0,10,'flat','','2026-12-28T11:13:16');
 INSERT INTO "progression" VALUES(549,83,'cable wrist curl','hit',17.5,12,'up','','2026-12-28T11:13:16');
+INSERT INTO "progression" VALUES(550,85,'straight bar pulldown','miss',107.0,10,'flat','107x9 top e139.1, 117 skipped vs 117x7 target; last comparable 117x6 e140.4','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(551,85,'hammer strength press','miss',80.0,7,'flat','80x6 top, then 70x7 and 70x6; under 80x8 target and last comparable 80x7','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(552,85,'machine lat raise','hold',85.0,10,'flat','85x9 matched last comparable, 1 under 85x10 target','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(553,85,'cable lat raise','hit',16.25,12,'up','16.25x11 hit target exactly','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(554,85,'machine preacher curl','hit',67.0,11,'up','67x10 hit target exactly','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(555,85,'hammer strength row','hold',150.0,10,'flat','150x9 matched last comparable, 1 under 150x10 target','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(556,85,'ezbar skullcrusher','hold',47.5,10,'flat','deliberate drop to 47.5, top 47.5x9; 52.5 PR target deferred','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(557,85,'incline dumbbell curl','hold',22.5,7,'flat','22.5x6 matched last comparable, 1 under 22.5x7 target','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(558,85,'reverse pec deck','hit',80.0,12,'up','80x11 PR e109.3 vs target 77.5x11 e105.9','2026-12-30T11:49:36');
+INSERT INTO "progression" VALUES(559,85,'cable pushdown','hold',41.25,9,'flat','41.25x8 chosen load, e52.3 vs last comparable 38.75x11 e53.0','2026-12-30T11:49:36');
 CREATE TABLE rotation (
   position INTEGER PRIMARY KEY,
   day TEXT NULL REFERENCES split_day(name) ON UPDATE CASCADE ON DELETE SET NULL
@@ -2116,6 +2127,28 @@ INSERT INTO "sets" VALUES(1212,83,'crunch machine',45.0,6,'','2026-12-28T11:02:5
 INSERT INTO "sets" VALUES(1213,83,'cable wrist curl',17.5,11,'','2026-12-28T11:12:28');
 INSERT INTO "sets" VALUES(1214,83,'cable wrist curl',17.5,8,'','2026-12-28T11:12:28');
 INSERT INTO "sets" VALUES(1215,83,'cable wrist curl',17.5,7,'','2026-12-28T11:12:29');
+INSERT INTO "sets" VALUES(1216,85,'straight bar pulldown',107.0,9,'','2026-12-30T10:20:40');
+INSERT INTO "sets" VALUES(1217,85,'straight bar pulldown',107.0,6,'','2026-12-30T10:22:04');
+INSERT INTO "sets" VALUES(1218,85,'straight bar pulldown',97.0,8,'','2026-12-30T10:27:11');
+INSERT INTO "sets" VALUES(1219,85,'machine lat raise',85.0,9,'','2026-12-30T10:30:55');
+INSERT INTO "sets" VALUES(1220,85,'machine lat raise',85.0,7,'','2026-12-30T10:35:09');
+INSERT INTO "sets" VALUES(1221,85,'hammer strength press',80.0,6,'','2026-12-30T10:47:17');
+INSERT INTO "sets" VALUES(1222,85,'hammer strength press',70.0,7,'','2026-12-30T10:50:41');
+INSERT INTO "sets" VALUES(1223,85,'hammer strength press',70.0,6,'','2026-12-30T10:54:56');
+INSERT INTO "sets" VALUES(1224,85,'cable lat raise',16.25,11,'','2026-12-30T10:58:03');
+INSERT INTO "sets" VALUES(1225,85,'cable lat raise',16.25,8,'','2026-12-30T11:00:51');
+INSERT INTO "sets" VALUES(1226,85,'hammer strength row',150.0,9,'','2026-12-30T11:05:25');
+INSERT INTO "sets" VALUES(1227,85,'hammer strength row',150.0,7,'','2026-12-30T11:09:44');
+INSERT INTO "sets" VALUES(1228,85,'incline dumbbell curl',22.5,6,'','2026-12-30T11:13:34');
+INSERT INTO "sets" VALUES(1229,85,'incline dumbbell curl',22.5,5,'','2026-12-30T11:18:23');
+INSERT INTO "sets" VALUES(1230,85,'machine preacher curl',67.0,10,'','2026-12-30T11:22:11');
+INSERT INTO "sets" VALUES(1231,85,'machine preacher curl',67.0,8,'','2026-12-30T11:27:21');
+INSERT INTO "sets" VALUES(1232,85,'ezbar skullcrusher',47.5,9,'','2026-12-30T11:31:21');
+INSERT INTO "sets" VALUES(1233,85,'ezbar skullcrusher',47.5,6,'','2026-12-30T11:36:36');
+INSERT INTO "sets" VALUES(1234,85,'cable pushdown',41.25,8,'','2026-12-30T11:40:17');
+INSERT INTO "sets" VALUES(1235,85,'cable pushdown',41.25,6,'','2026-12-30T11:45:01');
+INSERT INTO "sets" VALUES(1236,85,'reverse pec deck',80.0,11,'','2026-12-30T11:46:25');
+INSERT INTO "sets" VALUES(1237,85,'reverse pec deck',80.0,8,'','2026-12-30T11:49:09');
 CREATE TABLE split_day (
   name TEXT PRIMARY KEY
 );
@@ -2555,6 +2588,7 @@ INSERT INTO "workouts" VALUES(81,'2026-12-26','rest','college',NULL,NULL);
 INSERT INTO "workouts" VALUES(82,'2026-12-27','done','U1 complete in cut, 5 PRs (pulldown 87x10, row 30x11, preacher 74x9, pushdown 41.25x10, face pull 56x12), cable lat raise block best 17.5x11, pec deck faded to 102.5x7 last set.',NULL,'U1');
 INSERT INTO "workouts" VALUES(83,'2026-12-28','done','Seated leg curl before press (press taken), added lying leg curl; massive fatigue from seated. bw 82.5 fasted.',NULL,'L1');
 INSERT INTO "workouts" VALUES(84,'2026-12-29','rest','New Year schedule, not training today. Going tomorrow Dec 30 and then Jan 2 instead.',NULL,NULL);
+INSERT INTO "workouts" VALUES(85,'2026-12-30','done','U2 complete in cut, reverse pec PR 80x11. Pulldown went straight to 107, press dropped to 70 after set 1, skullcrusher light at 47.5 by choice.',NULL,'U2');
 CREATE INDEX idx_sets_workout ON sets(workout_id);
 CREATE INDEX idx_sets_exercise ON sets(exercise);
 CREATE INDEX idx_bw_date ON bodyweight(date);
