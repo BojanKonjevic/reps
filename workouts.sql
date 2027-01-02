@@ -858,15 +858,15 @@ INSERT INTO "progression" VALUES(556,85,'ezbar skullcrusher','hold',47.5,10,'fla
 INSERT INTO "progression" VALUES(557,85,'incline dumbbell curl','hold',22.5,7,'flat','22.5x6 matched last comparable, 1 under 22.5x7 target','2026-12-30T11:49:36');
 INSERT INTO "progression" VALUES(558,85,'reverse pec deck','hit',80.0,12,'up','80x11 PR e109.3 vs target 77.5x11 e105.9','2026-12-30T11:49:36');
 INSERT INTO "progression" VALUES(559,85,'cable pushdown','hold',41.25,9,'flat','41.25x8 chosen load, e52.3 vs last comparable 38.75x11 e53.0','2026-12-30T11:49:36');
-INSERT INTO "progression" VALUES(560,86,'incline dumbbell press','hit',32.5,9,'up','30x12 PR at rep cap, bump load','2027-01-02T11:39:08');
-INSERT INTO "progression" VALUES(561,86,'dumbbell lat raise','hit',22.5,8,'up','20x12 PR at cap, bump load','2027-01-02T11:39:08');
+INSERT INTO "progression" VALUES(560,86,'incline dumbbell press','hit',32.5,10,'up','30x12 PR at cap, bump load with 10+ floor','2027-01-02T11:41:46');
+INSERT INTO "progression" VALUES(561,86,'dumbbell lat raise','hit',22.5,10,'up','20x12 PR at cap, bump load with 10+ floor','2027-01-02T11:41:46');
 INSERT INTO "progression" VALUES(562,86,'cable pullover','hit',48.75,11,'flat','48.75x10 PR off best-recent anchor','2027-01-02T11:39:08');
 INSERT INTO "progression" VALUES(563,86,'cable lat raise','hit',16.875,11,'up','16.25x12 hit target at cap, plus 0.625 step','2027-01-02T11:39:08');
 INSERT INTO "progression" VALUES(564,86,'pec deck','hit',110.0,12,'up','107.5x12 PR at cap, bump load','2027-01-02T11:39:08');
 INSERT INTO "progression" VALUES(565,86,'hammer strength row','hit',150.0,11,'flat','150x10 hit, block best','2027-01-02T11:39:08');
 INSERT INTO "progression" VALUES(566,86,'unilateral cable pushdown','hit',16.875,11,'up','16.25x12 PR at cap, plus 0.625 step','2027-01-02T11:39:08');
 INSERT INTO "progression" VALUES(567,86,'incline dumbbell curl','miss',22.5,8,'flat','22.5x7 missed 8, second set heavy at 4','2027-01-02T11:39:08');
-INSERT INTO "progression" VALUES(568,86,'face pull','hit',63.0,8,'up','56x12 matched best at cap, next stack step 63','2027-01-02T11:39:08');
+INSERT INTO "progression" VALUES(568,86,'face pull','hit',63.0,10,'up','56x12 matched best at cap, bump load with 10+ floor','2027-01-02T11:41:46');
 INSERT INTO "progression" VALUES(569,86,'overhead cable extension','hit',41.875,12,'up','self-bumped to 41.25x12 PR, next plus 0.625','2027-01-02T11:39:08');
 INSERT INTO "progression" VALUES(570,86,'bayesian curl','hit',15.0,12,'flat','15x11 hit, block best','2027-01-02T11:39:08');
 CREATE TABLE rotation (
